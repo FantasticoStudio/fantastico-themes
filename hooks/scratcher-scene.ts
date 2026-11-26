@@ -98,10 +98,16 @@ const PALETTE: readonly (readonly [string, string, string])[] = [
   ['ticket', 'fill:#f6f0dc', 'fill:#d8d0b8'],
   ['silver', 'fill:#b8bcc4', 'fill:#8a8e96'],
   ['silverl', 'fill:#e2e5ea', 'fill:#b0b4bc'],
+  ['silverd', 'fill:#8a8e96', 'fill:#5e626a'],
+  ['qmark', 'fill:#6a6e76', 'fill:#4a4e56'],
+  ['tshadow', 'fill:#2a1d16;opacity:.55', 'fill:#000000;opacity:.6'],
+  ['tdeep', 'fill:#163a6a', 'fill:#163a6a'],
+  ['coin', 'fill:#e7b53c', 'fill:#d9a632'],
+  ['coinr', 'fill:#b98a1e', 'fill:#9a7016'],
   ['pin', 'fill:#c8302b', 'fill:#c8302b'],
   ['tk1', 'fill:#c8302b', 'fill:#a8221e'],
-  ['tk2', 'fill:#2f7fc8', 'fill:#1f5f9a'],
-  ['tk3', 'fill:#d8487a', 'fill:#a8305a'],
+  ['tk2', 'fill:#5aaee6', 'fill:#3f86b8'],
+  ['tk3', 'fill:#46a83a', 'fill:#2f7a2a'],
   ['tk4', 'fill:#2fa8b8', 'fill:#1f7f8a'],
   ['caps', 'fill:#f08ab0', 'fill:#b05a80'],
   ['capsb', 'fill:#8ab8f0', 'fill:#5a80b0'],
@@ -133,6 +139,7 @@ const CSS = [
   '@keyframes sway{0%,100%{transform:rotate(0deg)}50%{transform:rotate(1.4deg)}}',
   '.sway{transform-box:fill-box;transform-origin:50% 0;animation:sway 5s ease-in-out infinite}.s2{animation-duration:6.2s;animation-delay:-2s}',
   '@keyframes scratch{0%{opacity:1}100%{opacity:0}}.scratch{opacity:0;animation:scratch .7s ease-in 1 both}',
+  '@keyframes rub{0%,100%{transform:translate(0,0)}50%{transform:translate(-9px,-4px)}}.rub{animation:rub .9s ease-in-out infinite}',
   '@keyframes print{0%{transform:translate(0,-14px);opacity:0}100%{transform:translate(0,0);opacity:1}}.print{animation:print .6s ease-out 1 both}',
   '@keyframes pop{0%{transform:scale(0)}70%{transform:scale(1.2)}100%{transform:scale(1)}}',
   '.pop{transform-box:fill-box;transform-origin:50% 50%;animation:pop .5s ease-out 1 both}',
@@ -220,34 +227,140 @@ function symbolOf(turn: number, cell: number): string {
   return SYMBOL_NAMES[h % SYMBOL_NAMES.length] ?? 'cherry'
 }
 
-function ticket(turn: number, scratched: number, fresh: boolean): string {
-  const family = TICKETS[turn % TICKETS.length] ?? TICKETS[0]
-  const x = 340
-  const y = 372
-  const w = 220
-  let s = `<g transform="rotate(-2 ${x + w / 2} ${y})">`
-  s += `<rect class="ticket" x="${x}" y="${y}" width="${w}" height="300" rx="6"/>`
-  s += `<rect class="${family.band}" x="${x}" y="${y}" width="${w}" height="54" rx="6"/><rect class="${family.band}" x="${x}" y="${y + 40}" width="${w}" height="14"/>`
-  const px = family.title.length > 12 ? 1.6 : 2.2
-  s += `<path class="sw" d="${pixelText(family.title, x + w / 2 - (family.title.length * 6 * px) / 2, y + 20, px)}"/>`
+// Ticket art the families share: fruit, a fish, rain of diamonds.
+const EXTRA: Readonly<Record<string, readonly string[]>> = {
+  fish: ['...cccc.....', '.cccccccc..c', 'ckcccccccccc', 'cccccccccccc', '.llllllll..c', '...llll.....'],
+  strawberry: ['.ggggg.', 'rrgrgrr', 'ryrrryr', 'rrryrrr', '.ryrrr.', '..rrr..', '...r...'],
+  melon: ['rrrkrrrkrrr', '.rrrrrrrrr.', '..rrrkrrr..', '...wwwww...', '....ggg....'],
+}
+const EXTRA_COLORS = { c: 'sc', k: 'sk', l: 'sl', r: 'sr', g: 'sg', y: 'sy', w: 'sw' }
 
-  for (let cell = 0; cell < CELLS; cell++) {
-    const cx = x + 16 + (cell % 3) * 66
-    const cy = y + 72 + Math.floor(cell / 3) * 70
-    if (cell < scratched) {
-      s += `<rect class="paper" x="${cx}" y="${cy}" width="58" height="60" rx="4"/>`
-      s += sprite(SYMBOLS[symbolOf(turn, cell)] ?? [], SYMBOL_COLORS, cx + 11, cy + 12, 4)
-      if (fresh && cell === scratched - 1) {
-        s += `<g class="scratch"><rect class="silver" x="${cx}" y="${cy}" width="58" height="60" rx="4"/></g>`
+/** A rough patch where the coating was scratched away, inside a cell. */
+function scratchedPatch(x: number, y: number, w: number, h: number, seed: number): string {
+  const rand = seeded(seed)
+  const points: string[] = []
+  const corners = 14
+  for (let i = 0; i < corners; i++) {
+    const angle = (i / corners) * Math.PI * 2
+    const reach = 0.86 + rand() * 0.16
+    points.push(`${Math.round(x + w / 2 + Math.cos(angle) * (w / 2) * reach * 1.08)} ${Math.round(y + h / 2 + Math.sin(angle) * (h / 2) * reach * 1.08)}`)
+  }
+
+  return `<path class="paper" d="M${points.join('L')}Z"/>`
+}
+
+/** A pixel-text line, centred on `cx`, with a dark drop shadow. */
+function title(text: string, cx: number, y: number, px: number, face: string): string {
+  const x = cx - (text.length * 6 * px - px) / 2
+
+  return `<path class="tshadow" d="${pixelText(text, x + px * 0.8, y + px * 0.8, px)}"/><path class="${face}" d="${pixelText(text, x, y, px)}"/>`
+}
+
+/** The family's printed header: the part that tells the tickets apart. */
+function header(family: string, x: number, y: number, w: number): string {
+  const cx = x + w / 2
+  switch (family) {
+    case 'LUCKY 777': {
+      let s = `<rect class="sw" x="${cx - 74}" y="${y + 16}" width="148" height="30" rx="8"/>${title('LUCKY', cx, y + 22, 2.8, 'sr')}`
+      for (let i = 0; i < 3; i++) {
+        s += `<rect class="sw" x="${cx - 94 + i * 64}" y="${y + 54}" width="56" height="58" rx="6"/>`
+        s += `<path class="sr" d="${pixelText('7', cx - 94 + i * 64 + 13, y + 61, 6)}"/>`
       }
-    } else {
-      s += `<rect class="silver" x="${cx}" y="${cy}" width="58" height="60" rx="4"/>`
-      s += `<path class="silverl" d="M${cx + 8} ${cy + 10}h10v3h-10zM${cx + 30} ${cy + 26}h14v3h-14zM${cx + 14} ${cy + 44}h8v3h-8z"/>`
+      return `${s}<rect class="sw" x="${cx - 86}" y="${y + 120}" width="172" height="26" rx="8"/>${title('NUMBERS', cx, y + 125, 2.4, 'sr')}`
+    }
+    case 'FRUIT FRENZY':
+      return (
+        title('FRUIT', cx, y + 26, 4.6, 'sy') + title('FRENZY', cx, y + 74, 4.6, 'sy') +
+        sprite(SYMBOLS.cherry ?? [], SYMBOL_COLORS, x + 14, y + 16, 3) + sprite(EXTRA.strawberry ?? [], EXTRA_COLORS, x + w - 36, y + 14, 3.2) +
+        sprite(SYMBOLS.lemon ?? [], SYMBOL_COLORS, x + 12, y + 104, 3) + sprite(EXTRA.melon ?? [], EXTRA_COLORS, x + w - 48, y + 118, 3)
+      )
+    case 'CATCH OF THE DAY':
+      return (
+        `<path class="line" d="M${x + w - 46} ${y}V${y + 44}q0 14 -10 10" style="fill:none;stroke:#1c1a17;stroke-width:2"/>` +
+        title('CATCH', cx, y + 22, 4.4, 'tdeep') + title('OF THE DAY', cx, y + 72, 2.6, 'tdeep') +
+        sprite(EXTRA.fish ?? [], EXTRA_COLORS, x + 70, y + 104, 4.4)
+      )
+    default: {
+      let s = title('DIAMOND', cx, y + 30, 3.6, 'sw') + title('RAIN', cx, y + 76, 4.2, 'sw')
+      for (const [dx, dy] of [[14, 14], [w - 42, 22], [22, 110], [w - 50, 116], [w / 2 - 14, 118]] as const) {
+        s += sprite(SYMBOLS.diamond ?? [], SYMBOL_COLORS, x + dx, y + dy, 3)
+      }
+      return s
     }
   }
-  s += `<circle class="pin" cx="${x + w / 2}" cy="${y + 8}" r="6"/></g>`
+}
 
-  return s
+/** The coin the barista gave you, a stranger's face on it. */
+function coin(x: number, y: number): string {
+  return (
+    `<circle class="coinr" cx="${x}" cy="${y}" r="24"/><circle class="coin" cx="${x}" cy="${y}" r="21"/>` +
+    `<circle cx="${x}" cy="${y}" r="16" style="fill:none;stroke:#b98a1e;stroke-width:1.5"/>` +
+    `<path class="coinr" d="M${x - 5} ${y - 11}Q${x + 6} ${y - 12} ${x + 5} ${y - 2}L${x + 9} ${y + 2}L${x + 4} ${y + 4}Q${x + 6} ${y + 10} ${x - 2} ${y + 11}Q${x - 9} ${y + 4} ${x - 5} ${y - 11}Z"/>` +
+    `<ellipse cx="${x - 8}" cy="${y - 9}" rx="6" ry="3" style="fill:#fff6c8;opacity:.6"/>`
+  )
+}
+
+function ticket(turn: number, scratched: number, inTurn: boolean): string {
+  const family = TICKETS[turn % TICKETS.length] ?? TICKETS[0]
+  const x = 322
+  const y = 352
+  const w = 268
+  const h = 402
+  let s = `<g transform="rotate(-2 ${x + w / 2} ${y + h / 2})">`
+  s += `<rect x="${x + 7}" y="${y + 9}" width="${w}" height="${h}" rx="10" style="fill:#000000;opacity:.22"/>`
+  s += `<rect class="${family.band}" x="${x}" y="${y}" width="${w}" height="${h}" rx="10"/>`
+  s += `<rect x="${x}" y="${y}" width="${w}" height="${h / 2}" rx="10" style="fill:#ffffff;opacity:.12"/>`
+  s += `<rect x="${x + 5}" y="${y + 5}" width="${w - 10}" height="${h - 10}" rx="7" style="fill:none;stroke:#ffffff;stroke-width:2;stroke-dasharray:6 4;opacity:.7"/>`
+  s += header(family.title, x, y, w)
+
+  // The scratch grid: silver coating with a question mark, until a tool call scratches it.
+  const gx = x + 26
+  const gy = y + 160
+  s += `<rect x="${gx - 8}" y="${gy - 8}" width="232" height="208" rx="8" style="fill:#000000;opacity:.18"/>`
+  for (let cell = 0; cell < CELLS; cell++) {
+    const cx = gx + (cell % 3) * 74
+    const cy = gy + Math.floor(cell / 3) * 66
+    s += `<rect class="silverd" x="${cx}" y="${cy + 2}" width="68" height="60" rx="7"/><rect class="silver" x="${cx}" y="${cy}" width="68" height="58" rx="7"/>`
+    if (cell < scratched) {
+      s += scratchedPatch(cx + 5, cy + 5, 58, 48, turn * 31 + cell)
+      s += sprite(SYMBOLS[symbolOf(turn, cell)] ?? [], SYMBOL_COLORS, cx + 16, cy + 11, 4)
+      if (inTurn && cell === scratched - 1) {
+        s += `<g class="scratch"><rect class="silver" x="${cx}" y="${cy}" width="68" height="58" rx="7"/></g>`
+      }
+    } else {
+      s += `<path class="silverl" d="M${cx + 6} ${cy + 6}h20v3h-20zM${cx + 6} ${cy + 6}h3v14h-3z"/>`
+      s += `<path class="qmark" d="${pixelText('?', cx + 24, cy + 14, 4)}"/>`
+    }
+  }
+
+  // Footer: the rule, the barcode and the serial number.
+  s += title('MATCH 3 TO WIN', x + w / 2, y + h - 50, 1.9, 'sw')
+  let bars = ''
+  const rand = seeded(turn + 7)
+  for (let bx = x + 40; bx < x + w - 40; bx += 4) {
+    if (rand() < 0.7) {
+      bars += `M${bx} ${y + h - 26}h${rand() < 0.5 ? 2 : 3}v14h-${2}z`
+    }
+  }
+  s += `<rect class="sw" x="${x + 34}" y="${y + h - 30}" width="${w - 68}" height="22" rx="2"/><path class="sk" d="${bars}"/>`
+  s += `<circle class="pin" cx="${x + w / 2}" cy="${y + 8}" r="6"/>`
+
+  // The coin: scratching the newest cell while Claude works, resting on the ticket otherwise.
+  if (inTurn && scratched > 0) {
+    const cell = scratched - 1
+    const cx = gx + (cell % 3) * 74 + 52
+    const cy = gy + Math.floor(cell / 3) * 66 + 44
+    let flakes = ''
+    const bits = seeded(cell + turn * 13)
+    for (let i = 0; i < 9; i++) {
+      flakes += `M${Math.round(cx - 40 + bits() * 50)} ${Math.round(cy - 20 + bits() * 40)}h3v2h-3z`
+    }
+    s += `<path class="silverd" d="${flakes}"/><g class="rub">${coin(cx, cy)}</g>`
+  } else {
+    s += coin(x + w - 26, y + h - 64)
+  }
+
+  return `${s}</g>`
 }
 
 function charms(count: number, fresh: boolean): string {
