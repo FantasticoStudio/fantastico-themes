@@ -11,6 +11,7 @@ import { blackParadox } from './black-paradox'
 import { glyphFor } from './glyphs'
 import { greenInferno } from './green-inferno'
 import { oddRockOut } from './odd-rock-out'
+import { scratcher } from './scratcher'
 import type { Theme } from './scene-kit'
 import { whatDaFont } from './what-da-font'
 
@@ -23,7 +24,7 @@ const TURN_LETTERS = 10
 const PRINTS_KEPT = 4
 
 /** The themes, in the order /fantastico lists them; the first is the default. */
-export const THEMES: readonly Theme[] = [whatDaFont, oddRockOut, greenInferno, blackParadox]
+export const THEMES: readonly Theme[] = [whatDaFont, oddRockOut, greenInferno, blackParadox, scratcher]
 
 function themeOf(id: string): Theme | undefined {
   return THEMES.find(theme => theme.id === id)

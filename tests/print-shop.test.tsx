@@ -58,6 +58,8 @@ test('a word of the name is enough to pick a theme', async () => {
   expect(idOf('what_da_font')).toBe('what-da-font')
   expect(idOf('paradox')).toBe('black-paradox')
   expect(idOf('black')).toBe('black-paradox')
+  expect(idOf('scratch')).toBe('scratcher')
+  expect(idOf('simulator')).toBe('scratcher')
   expect(idOf('off')).toBe('off')
   expect(idOf('')).toBe(undefined)
   expect(idOf('zebra')).toBe(undefined)

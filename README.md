@@ -63,13 +63,23 @@ Space as *Black Paradox* draws it: pixel art over a violet nebula, a pale moon, 
 
 Claude's replies sit on a dark panel with the menu's neon edge; your messages are on the green screen of the garage's monitor.
 
+## Scratcher Simulator
+
+The back room of an Italian bar from *Scratcher Simulator*, a scratch-card roguelike: salmon panelling, a shelf of bottles, a chequered floor, the payphone and the Calcio '86 calendar, and through the bead curtain the green scratch-card machine. By day the bar is lit; by night it is dim and the machine glows. Fictional tickets and fictional money, as in the game.
+
+- **Every tool call scratches a cell** of the ticket pinned to the wall: cherries, sevens, bells, clovers, stars, diamonds, lemons, coins. Each turn brings a new ticket from the game's families.
+- **Every finished turn prints a line** on the machine's receipt, and its green screen moves on through rounds, phases and targets.
+- **Click the bare backdrop** to add a lucky charm in its capsule to the shelf: clover, horseshoe, cornicello, dice, ladybug.
+
+Claude's replies sit in the game's black description box; your messages are receipts.
+
 ## Sound
 
 Each theme has a quiet ambience and short cues for sending, tool calls and the end of a turn. Turn them on with the speaker in the session's title bar.
 
 ## Commands
 
-- `/fantastico-what-da-font`, `/fantastico-odd-rock-out`, `/fantastico-green-inferno` and `/fantastico-black-paradox` pick a theme: type `/fant` and the command menu lists them all. The choice is remembered.
+- `/fantastico-what-da-font`, `/fantastico-odd-rock-out`, `/fantastico-green-inferno`, `/fantastico-black-paradox` and `/fantastico-scratcher` pick a theme: type `/fant` and the command menu lists them all. The choice is remembered.
 - `/fantastico` followed by a word of the name works too, such as `/fantastico odd` or `/fantastico paradox`.
 - `/fantastico-off` turns the theme off; `/fantastico` alone lists the themes.
 - The commands work while Claude is still answering.
