@@ -1,0 +1,79 @@
+# Fantastico Studio themes
+
+Themes for the Claude desktop app, drawn from the games of Fantastico Studio, an indie studio in Rome. Each scene follows Claude's work: the mod counts tool calls and finished turns, and each game shows them its own way.
+
+## Install
+
+At the prompt of a Claude Code terminal session:
+
+```
+/plugin install fantastico-themes --marketplace FantasticoStudio/fantastico-themes
+```
+
+Answer `y` to add the marketplace, then press Enter for the user scope. The themes then load in every session you start, the desktop app's included.
+
+From a shell:
+
+```
+claude plugin install fantastico-themes --marketplace FantasticoStudio/fantastico-themes
+```
+
+In the Claude desktop app, where `/plugin` does not run: click + next to the prompt box, then Plugins, Add marketplace with `FantasticoStudio/fantastico-themes`, then Add plugin.
+
+Then type `/fant` in a session of the desktop app and pick a theme from the command menu.
+
+## What Da Font
+
+The print shop from *What Da Font: Tidy Up the Print Shop*. Cream walls, a navy wainscot, an ochre type case with red compartments, posters printed in red and black. By day the sun comes in through the arched window; by night a lamp lights the shop.
+
+- **Every tool call sets a lead sort** in the composing stick on top of the type case: the tool's initial, mirrored as on real type.
+- **Every finished turn prints the stick** as a poster, which hangs on the line with a clothes peg. The line keeps the last four.
+- **The XP badge** counts the work: 10 points a sort, 25 a printed poster.
+- **Click the bare backdrop** to tidy a sort off the floor.
+
+Your messages are the master's notes on yellow paper; Claude's replies sit on the cream panel of the game's interface.
+
+## Odd Rock Out
+
+The garden from *Odd Rock Out*: you are locked out, and the spare key is in a fake pebble among five thousand real ones. A low-poly cottage with blue shutters, a heap of pebbles with a rake, rolling hills and a village on the hill. By day a golden afternoon with clouds and Grandma's drone; by night the porch light, stars, fireflies and a pair of eyes in the bush.
+
+- **Every tool call checks a pebble**: it goes on the pile of silent ones, the record of the search. A chalk slate counts them.
+- **Every finished turn turns something up** under a rock, and it goes on Grandpa's bench: a penny, a snail, a woodlouse, a fossil, and every fifth time the key.
+- **Click the bare backdrop** to spot one of the five hidden gnomes.
+
+Your messages are the kraft labels of Grandma's parcels; Claude's replies sit on the cottage's white wall by day and on the night sky by night.
+
+## Green Inferno
+
+The footage from *Green Inferno*, a horror deduction game about a doomed expedition told through an 80s videotape. The theme keeps the look of the tape (a dithered jungle clearing by a river, where the expedition left a crate and a jerry can by a fallen tree, scanlines and a slow tracking band) and the camcorder's viewfinder, and leaves out everything graphic. Dark only, as the game is.
+
+- **Every tool call examines a point of interest**: a magnifier appears in the footage and the evidence counter goes up, fourteen to a case.
+- **Every finished turn records a clip**, which joins the clips in the corner.
+- **Click the bare backdrop** to find one of five clues hidden in the shot.
+
+Claude's replies sit in the game's dialog box, with its red bar; your messages are the investigator's pale notes.
+
+## Black Paradox
+
+Space as *Black Paradox* draws it: pixel art over a violet nebula, a pale moon, a blue planet below and purple asteroids. The bounty hunter's gullwing car faces a wave of the Hellraisers' ships, under the game's HUD. Dark only, as space is.
+
+- **Every tool call is a laser shot**: a ship of the wave goes down and the score goes up.
+- **Every finished turn catches one of the seven lieutenants**: their masks fill the bounty row.
+- **Click the bare backdrop** to equip a chip from the garage: repair, parry, missile, vampire.
+
+Claude's replies sit on a dark panel with the menu's neon edge; your messages are on the green screen of the garage's monitor.
+
+## Sound
+
+Each theme has a quiet ambience and short cues for sending, tool calls and the end of a turn. Turn them on with the speaker in the session's title bar.
+
+## Commands
+
+- `/fantastico-what-da-font`, `/fantastico-odd-rock-out`, `/fantastico-green-inferno` and `/fantastico-black-paradox` pick a theme: type `/fant` and the command menu lists them all. The choice is remembered.
+- `/fantastico` followed by a word of the name works too, such as `/fantastico odd` or `/fantastico paradox`.
+- `/fantastico-off` turns the theme off; `/fantastico` alone lists the themes.
+- The commands work while Claude is still answering.
+
+## Where it draws
+
+Colors, scene, message style and sound draw in the Claude desktop app. The mobile app draws the scene without the style and sound; the terminal and editors draw none of it.

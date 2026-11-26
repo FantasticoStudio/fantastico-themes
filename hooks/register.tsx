@@ -1,0 +1,223 @@
+// Fantastico Studio themes for the Claude desktop app.
+//
+// Each theme turns the session into one of the studio's games, and its scene
+// follows Claude's work: the mod counts tool calls and finished turns, and each
+// theme draws them its own way. A click on the bare backdrop does something too.
+
+import { atom, read, update } from 'claude-code'
+import type { EngineInterface, Register, ThemeResult } from 'claude-code'
+
+import { blackParadox } from './black-paradox'
+import { glyphFor } from './glyphs'
+import { greenInferno } from './green-inferno'
+import { oddRockOut } from './odd-rock-out'
+import type { Theme } from './scene-kit'
+import { whatDaFont } from './what-da-font'
+
+const COMMAND = 'fantastico'
+const CHOICE = 'theme'
+const OFF = 'off'
+
+/** How many tool calls a turn keeps letters for, and how many finished turns are kept. */
+const TURN_LETTERS = 10
+const PRINTS_KEPT = 4
+
+/** The themes, in the order /fantastico lists them; the first is the default. */
+export const THEMES: readonly Theme[] = [whatDaFont, oddRockOut, greenInferno, blackParadox]
+
+function themeOf(id: string): Theme | undefined {
+  return THEMES.find(theme => theme.id === id)
+}
+
+// Change a shape tag when its value's meaning changes: an older value is then read as absent.
+const turnCalls = atom({ plugin: 'fantastico-themes', key: 'turnCalls' } as const, [] as string[], { shape: 'turn-calls-1' })
+const prints = atom({ plugin: 'fantastico-themes', key: 'prints' } as const, [] as string[], { shape: 'prints-1' })
+const calls = atom({ plugin: 'fantastico-themes', key: 'calls' } as const, 0, { shape: 'calls-1' })
+const turnsDone = atom({ plugin: 'fantastico-themes', key: 'turnsDone' } as const, 0, { shape: 'turns-done-1' })
+const clicks = atom({ plugin: 'fantastico-themes', key: 'clicks' } as const, 0, { shape: 'clicks-1' })
+
+/** The letter a tool call sets: the first letter of the tool's own name. */
+export function letterOf(tool: string): string {
+  const name = tool.startsWith('mcp__') ? (tool.split('__').pop() ?? tool) : tool
+  const first = name.replace(/[^A-Za-z0-9]/g, '').charAt(0)
+
+  return first === '' ? '?' : glyphFor(first)
+}
+
+async function chosenTheme($: EngineInterface): Promise<string> {
+  const stored = await $.store.get(CHOICE)
+
+  return typeof stored === 'string' && (stored === OFF || themeOf(stored) !== undefined) ? stored : (THEMES[0]?.id ?? OFF)
+}
+
+async function setTheme($: EngineInterface, theme: Theme): Promise<ThemeResult> {
+  const unpainted = theme.problems.find(line => line.startsWith("Desktop won't paint"))
+
+  if (unpainted !== undefined) {
+    $.ui.log(`fantastico-themes: ${theme.title}: ${unpainted}`)
+  }
+  try {
+    return await $.theme.set(theme.look(true))
+  } catch (error) {
+    // An older build refuses style and sound: keep colors and scene.
+    $.ui.log(`fantastico-themes: ${theme.title}: full look refused (${String(error)}), setting it without style and sound`)
+
+    return $.theme.set(theme.look(false))
+  }
+}
+
+function listing(current: string): string {
+  const lines = THEMES.map(theme => `- /${commandFor(theme.id)}${theme.id === current ? ' (on)' : ''}: ${theme.blurb}`)
+
+  return ['Themes:', ...lines, `- /${commandFor(OFF)}: back to the app's own look`, 'Or /fantastico followed by a word of the name, such as /fantastico odd.'].join('\n')
+}
+
+/** The command that picks one theme straight away, so the typeahead lists every theme. */
+function commandFor(id: string): string {
+  return `${COMMAND}-${id}`
+}
+
+const COMMANDS: readonly string[] = [COMMAND, ...THEMES.map(theme => commandFor(theme.id)), commandFor(OFF)]
+
+/**
+ * The theme a few words name: its id, or a word that only one theme's name
+ * starts or holds ("odd", "green", "font"). `off` turns the theme off; an
+ * unknown or ambiguous word names nothing.
+ */
+export function matchTheme(words: string): Theme | typeof OFF | undefined {
+  const wanted = words.trim().toLowerCase().replace(/[\s_]+/g, '-')
+
+  if (wanted === OFF) {
+    return OFF
+  }
+  if (wanted === '') {
+    return undefined
+  }
+  const exact = themeOf(wanted)
+  if (exact !== undefined) {
+    return exact
+  }
+  const spaced = wanted.replace(/-/g, ' ')
+  const candidates = THEMES.filter(
+    theme => theme.id.startsWith(wanted) || theme.id.split('-').some(part => part.startsWith(wanted)) || theme.title.toLowerCase().includes(spaced),
+  )
+
+  return candidates.length === 1 ? candidates[0] : undefined
+}
+
+export const register: Register = on => {
+  on('session.start', async ($, e, next) => {
+    await $.command.register({
+      name: COMMAND,
+      description: 'Pick a Fantastico Studio theme, or list them',
+      argumentHint: `[${THEMES.map(theme => theme.id).join(' | ')} | ${OFF}]`,
+      immediate: true,
+    })
+    for (const theme of THEMES) {
+      await $.command.register({
+        name: commandFor(theme.id),
+        description: `Fantastico theme ${theme.title}: ${theme.blurb}`,
+        immediate: true,
+      })
+    }
+    await $.command.register({ name: commandFor(OFF), description: "Turn the Fantastico Studio theme off, back to the app's own look", immediate: true })
+    const theme = themeOf(await chosenTheme($))
+
+    if (theme !== undefined) {
+      const set = await setTheme($, theme)
+
+      if (!set.isDrawn) {
+        $.ui.log(`fantastico-themes: ${theme.title} is set but not drawn here: ${set.reason}`)
+      }
+    }
+
+    return next(e)
+  })
+
+  on('command.run', { command: COMMANDS }, async ($, e) => {
+    // /fantastico-odd-rock-out names its theme; /fantastico takes it as words.
+    const words = e.command === COMMAND ? e.args : e.command.slice(COMMAND.length + 1)
+    const theme = matchTheme(words)
+
+    if (theme === OFF) {
+      await $.store.set(CHOICE, OFF)
+      await $.theme.clear()
+
+      return { text: `Theme off. /${commandFor(THEMES[0]?.id ?? '')} brings one back.` }
+    }
+
+    if (theme !== undefined) {
+      await $.store.set(CHOICE, theme.id)
+      const set = await setTheme($, theme)
+
+      return {
+        text: set.isDrawn
+          ? `${theme.title} is on: ${theme.blurb}.`
+          : `${theme.title} is set, but nothing draws it here: ${set.reason}`,
+      }
+    }
+
+    const asked = words.trim()
+
+    return { text: (asked === '' ? '' : `No single theme matches "${asked}".\n`) + listing(await chosenTheme($)) }
+  })
+
+  // Each tool call, from the main loop or a subagent, counts.
+  on('tool.call', async ($, e, next) => {
+    const letter = letterOf(String(e.tool))
+    await update($, turnCalls, set => [...set, letter].slice(-TURN_LETTERS))
+    await update($, calls, count => count + 1)
+
+    return next(e)
+  })
+
+  // At the end of the main loop's turn, a turn that did some work is finished.
+  on('turn.complete', async ($, e, next) => {
+    const result = await next(e)
+
+    if (e.agentId === undefined) {
+      const set = await read($, turnCalls)
+
+      if (set.length > 0) {
+        await update($, prints, kept => [...kept, set.join('')].slice(-PRINTS_KEPT))
+        await update($, turnCalls, () => [])
+        await update($, turnsDone, count => count + 1)
+      }
+    }
+
+    return result
+  })
+
+  // A click on the bare backdrop: what it does is the scene's.
+  on('ui.pointer', async ($, e, next) => {
+    const theme = themeOf(e.scene)
+
+    if (theme !== undefined && (await read($, clicks)) < theme.clickLimit) {
+      await update($, clicks, count => count + 1)
+
+      if ((await read($, clicks)) === theme.clickLimit) {
+        $.ui.toast(theme.clickDone)
+      }
+    }
+
+    return next(e)
+  })
+
+  on('ui.render', { component: 'Backdrop' }, async ($, e, next) => {
+    const theme = themeOf(e.props.scene)
+
+    if ((e.surface !== 'desktop' && e.surface !== 'mobile') || theme === undefined) {
+      return next(e)
+    }
+    const { Svg } = $.ui.resolve(e)
+    const source = theme.scene({
+      turnCalls: await read($, turnCalls),
+      prints: await read($, prints),
+      calls: await read($, calls),
+      turnsDone: await read($, turnsDone),
+      clicks: await read($, clicks),
+    })
+
+    return <Svg source={source} alt={theme.alt} isInteractive />
+  })
+}

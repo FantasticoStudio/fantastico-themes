@@ -1,0 +1,6 @@
+{
+  "name": "fantastico-studio",
+  "description": "Themes for the Claude desktop app from Fantastico Studio's games.",
+  "owner": { "name": "Fantastico Studio" },
+  "plugins": [{ "name": "fantastico-themes", "source": "./" }]
+}

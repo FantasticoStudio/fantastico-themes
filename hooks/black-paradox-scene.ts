@@ -1,0 +1,314 @@
+// Space as Black Paradox draws it: pixel art over a violet nebula, a pale moon,
+// a blue planet below, purple asteroids and passing streaks of light. The
+// bounty hunter's gullwing car faces a wave of the Hellraisers' ships, under the
+// game's HUD: the health bar, the score in lime with the red bounty coin, the
+// seven lieutenants to catch and the chips equipped in the garage.
+
+import type { SessionProgress } from '../types'
+import { facetBall } from './odd-rock-out-scene'
+import { H, W, bitmap, fitRules, pixelText, seeded, sprite } from './scene-kit'
+
+/** Ships in a wave: one goes down for each tool call. */
+export const WAVE = 6
+
+/** The Hellraisers' lieutenants: one caught for each finished turn. */
+export const LIEUTENANTS = 7
+
+/** Chips from the garage, one equipped for each click. */
+export const CHIPS = ['repair', 'parry', 'missile', 'vampire'] as const
+
+// ---------------------------------------------------------------- sprites
+
+// The bounty hunter's car in profile, nose to the right, gullwing doors up:
+// the game's own sprite, read pixel by pixel from the garage screen.
+export const CAR = [
+  '............llllllll....llllllll..........................',
+  '............ccccccddc.caaaaaaac...........................',
+  '..............dccdccdccccaaaaa............................',
+  '..............daacccccafcdddd.............................',
+  '...............aaaacccadddddd.............................',
+  '..............haaaaacccdcccccc...............kk...........',
+  '..gaca......fbgffffffffcghhlccaag..........deee...........',
+  '..kgll.....fblffffffffffffbhhkkffbb.......kkkkkee.........',
+  '..kdba.....gbgfffppyffyffkfabhkffffbd....eeeeeepk.........',
+  '.bbbbbbbbbbbbdffffffffffffffdabhhbbbhhblkkkeeeepm.........',
+  'mlllllllballldfffkkkffffffdffdllbhhhhhhhhhhgkkepk.........',
+  'mllllllllbgllldffffffffffffffflllllllllhhhhhhhhekebjcd....',
+  'mlllllllllbgllljfffffffffkfdddlllllbglllllllllhhhhyybhbyk.',
+  '..aaaaaaaaalallljfffffffffkkdgallllgglllllllllllbhbyybhbyf',
+  '..daaaacccccaaaaadffffffffffagaaagaaaaacccaaaagagbhhbalbab',
+  '...caadfdfddccaaajkkekkkkkkgaaaagaaaadkffkdcaaaaaahbjjlja.',
+  '....adffffffffcaajdddddddddgaaaagaaa.fffffffcaaaahfyfjjy..',
+  '.......fkkff..daddddddddddddddddddjd.fffkffffaaaahlbgbl...',
+  '.......fffff..djjjjjjjjjjjjjjjjjjjjd.ffffffffaaabaaaa.....',
+]
+export const CAR_COLORS = {
+  j: 'v1', d: 'v2', c: 'v3', a: 'v4', g: 'v5', l: 'v6', b: 'v7', h: 'v8', e: 'v9', k: 'v10', f: 'v11', p: 'v12', y: 'v13', m: 'v14',
+}
+
+const FLAME = ['..ffhh', 'ffhhhh', '..ffhh']
+const FLAME_COLORS = { f: 'ff', h: 'fh' }
+
+// A Hellraisers fighter, nose to the left, engines glowing at the back.
+const FIGHTER = [
+  '........kkk.........',
+  '......kkpppk........',
+  '..kk.kpppppppk..kk..',
+  '.kppkkprrrrrppkkyyk.',
+  'kwwppppprrrrrppppyyk',
+  '.kppkkprrrrrppkkyyk.',
+  '..kk.kpppppppk..kk..',
+  '......kkpppk........',
+  '........kkk.........',
+]
+const FIGHTER_COLORS = { k: 'ek', p: 'ep', r: 'er', w: 'ew', y: 'ey' }
+
+const BOOM = [
+  '.....h.....',
+  '..y..y..y..',
+  '...fyyyf...',
+  '.yfyhhhyfy.',
+  '..yhhhhhy..',
+  'hyyhhhhhyyh',
+  '..yhhhhhy..',
+  '.yfyhhhyfy.',
+  '...fyyyf...',
+  '..y..y..y..',
+  '.....h.....',
+]
+const BOOM_COLORS = { h: 'bh', y: 'by', f: 'bf' }
+
+// A lieutenant's horned mask.
+const MASK = ['r.......r', 'rr.....rr', '.rrrrrrr.', '.rwwrwwr.', '.rrrrrrr.', '..rkkkr..', '..rrrrr..', '...rrr...']
+const MASK_COLORS = { r: 'lt', w: 'lw', k: 'lk' }
+const CROSS = ['1.....1', '.1...1.', '..1.1..', '...1...', '..1.1..', '.1...1.', '1.....1']
+
+const CHIP = ['..g.g.g.g..', '.lllllllee.', '.leeeeeeee.', '.leedddeee.', '.leedddeee.', '.leedddeee.', '.leeeeeeee.', '.eeeeeeeee.', '..g.g.g.g..']
+
+const COIN = ['..rrrrr..', '.rrrrrrr.', 'rrkrrrkrr', 'rrrkrkrrr', 'rrrrkrrrr', 'rrrkrkrrr', 'rrkrrrkrr', '.rrrrrrr.', '..rrrrr..']
+
+// ---------------------------------------------------------------- style
+
+const CSS = [
+  '.sp{fill:url(#space)}',
+  '.star{fill:#ffffff}.starc{fill:#9ff0ff}.starp{fill:#ff9ff0}',
+  '.moon{fill:#c7cdef}.moond{fill:#a3aadc}.moonl{fill:#e6e9ff}.crater{fill:#aab1df}.rimlight{fill:none;stroke:#eef0ff;stroke-width:3;opacity:.5}',
+  '.planet{fill:#2f6fd6}.planetd{fill:#1f4fa8}.cloud{fill:#e8f2ff;opacity:.7}.atmo{fill:none;stroke:#7fe0ff;stroke-width:16;opacity:.35}',
+  '.a0{fill:#b878e8}.a1{fill:#9455cf}.a2{fill:#7038ad}.a3{fill:#4a2380}',
+  '.streak{fill:#bff6ff}',
+  '.v1{fill:#01308d}.v2{fill:#0a2c60}.v3{fill:#023e75}.v4{fill:#025098}.v5{fill:#0567a8}.v6{fill:#026ec3}.v7{fill:#0291d0}',
+  '.v8{fill:#00aaf1}.v9{fill:#7c9db9}.v10{fill:#4d4168}.v11{fill:#23111a}.v12{fill:#ff3d7a}.v13{fill:#ffd23a}.v14{fill:#d02ad0}',
+  '.ff{fill:#ff9a2a}.fh{fill:#fff3a0}',
+  '.ek{fill:#1a0a1e}.ep{fill:#ff3d8a}.er{fill:#c8243c}.ew{fill:#9ff0ff}.ey{fill:#ffd23a}',
+  '.bh{fill:#ffffff}.by{fill:#ffe14a}.bf{fill:#ff8a2a}.bolt{fill:#9ff8ff}.boltg{fill:#2ad4f0;opacity:.45}',
+  '.lt{fill:#ff3d5e}.lw{fill:#ffe14a}.lk{fill:#1a0a1e}.lime{fill:#b8ff3a}.limed{fill:#4f6e24}.dim{opacity:.28}',
+  '.pin{fill:#8a8f9a}.chipl{fill:#ffffff;opacity:.35}.chipd{fill:#1a1a2a}.repair{fill:#3ad46a}.parry{fill:#ffcf3a}.missile{fill:#a66bff}.vampire{fill:#ff7a2a}',
+  '.slot{fill:#0d1a10;opacity:.75}.slotl{fill:none;stroke:#b8ff3a;stroke-width:2}.slotd{fill:none;stroke:#4f6e24;stroke-width:2;stroke-dasharray:4 3}',
+  '.cyan{fill:#2ad4f0}.navy{fill:#123a70}.frame{fill:none;stroke:#e8f53a;stroke-width:2.5}.seg{fill:#ff3d5e}.coin{fill:#ff2d4a}.coink{fill:#5a0a14}.shade{fill:#0b0a2e;opacity:.55}',
+  '@keyframes bob{0%,100%{transform:translate(0,0)}50%{transform:translate(0,-6px)}}.bob{animation:bob 3s ease-in-out infinite}.b2{animation-duration:3.6s;animation-delay:-1s}.b3{animation-duration:4.2s;animation-delay:-2s}',
+  '@keyframes thrust{0%,100%{transform:scale(1,1)}50%{transform:scale(1.18,1)}}.thrust{transform-box:fill-box;transform-origin:100% 50%;animation:thrust .9s ease-in-out infinite}',
+  '@keyframes shot{0%{transform:translate(-760px,0);opacity:1}85%{opacity:1}100%{transform:translate(0,0);opacity:0}}.shot{opacity:0;animation:shot .5s ease-in 1 both}',
+  '@keyframes boom{0%{transform:scale(.3);opacity:0}30%{transform:scale(1.2);opacity:1}100%{transform:scale(1.5);opacity:0}}',
+  '.boom{opacity:0;transform-box:fill-box;transform-origin:50% 50%;animation:boom .9s ease-out .45s 1 both}',
+  '@keyframes streak{0%{transform:translate(0,0);opacity:0}20%{opacity:.4}80%{opacity:.4}100%{transform:translate(-260px,0);opacity:0}}',
+  '.streak{opacity:0;animation:streak 5s linear infinite}.s2{animation-duration:6.5s;animation-delay:-2s}.s3{animation-duration:4.2s;animation-delay:-3.4s}',
+  '@keyframes tw{0%,100%{opacity:1}50%{opacity:.35}}.tw{animation:tw 4s ease-in-out infinite}.tw2{animation-duration:6s;animation-delay:-2s}',
+  '@keyframes pop{0%{transform:scale(0)}70%{transform:scale(1.2)}100%{transform:scale(1)}}',
+  '.pop{transform-box:fill-box;transform-origin:50% 50%;animation:pop .5s ease-out 1 both}',
+].join('') + fitRules()
+
+// ---------------------------------------------------------------- space
+
+function stars(): string {
+  const rand = seeded(77)
+  let white = ''
+  let cyan = ''
+  let pink = ''
+  let twinkling = ''
+
+  for (let i = 0; i < 150; i++) {
+    const x = Math.round(rand() * W)
+    const y = Math.round(rand() * 820)
+    const size = rand() < 0.15 ? 4 : rand() < 0.5 ? 3 : 2
+    const square = `M${x} ${y}h${size}v${size}h-${size}z`
+    const pick = rand()
+    if (i % 9 === 0) {
+      twinkling += `<path class="star tw${i % 2 === 0 ? '' : ' tw2'}" d="${square}M${x - size} ${y + size / 2 - 0.5}h${size * 3}v1h-${size * 3}zM${x + size / 2 - 0.5} ${y - size}h1v${size * 3}h-1z"/>`
+    } else if (pick < 0.6) {
+      white += square
+    } else if (pick < 0.82) {
+      cyan += square
+    } else {
+      pink += square
+    }
+  }
+
+  return `<path class="star" d="${white}"/><path class="starc" d="${cyan}"/><path class="starp" d="${pink}"/>${twinkling}`
+}
+
+function moon(): string {
+  return (
+    '<circle class="moon" cx="760" cy="400" r="230"/>' +
+    '<path class="moond" d="M760 170A230 230 0 0 1 760 630A170 230 0 0 0 760 170Z"/>' +
+    '<path class="moonl" d="M640 210A230 230 0 0 0 560 430A200 220 0 0 1 640 210Z" style="opacity:.6"/>' +
+    '<ellipse class="crater" cx="700" cy="330" rx="34" ry="26"/><ellipse class="crater" cx="830" cy="470" rx="46" ry="34"/>' +
+    '<ellipse class="crater" cx="640" cy="490" rx="22" ry="17"/><ellipse class="crater" cx="790" cy="270" rx="18" ry="14"/><ellipse class="crater" cx="880" cy="350" rx="14" ry="11"/>' +
+    '<circle class="rimlight" cx="760" cy="400" r="230"/>'
+  )
+}
+
+// The planet's curve along the bottom, with its atmosphere and clouds.
+function planet(): string {
+  const rand = seeded(9)
+  let clouds = ''
+
+  for (let i = 0; i < 18; i++) {
+    clouds += `<ellipse class="cloud" cx="${Math.round(rand() * W)}" cy="${Math.round(820 + rand() * 180)}" rx="${Math.round(60 + rand() * 140)}" ry="${Math.round(6 + rand() * 12)}"/>`
+  }
+
+  return (
+    '<circle class="atmo" cx="800" cy="2050" r="1262"/>' +
+    '<circle class="planet" cx="800" cy="2050" r="1250"/>' +
+    '<circle class="planetd" cx="860" cy="2110" r="1250"/>' +
+    `<g clip-path="url(#world)">${clouds}</g>`
+  )
+}
+
+function streaks(): string {
+  const rand = seeded(3)
+  let s = ''
+
+  for (let i = 0; i < 16; i++) {
+    const x = Math.round(200 + rand() * 1300)
+    const y = Math.round(60 + rand() * 700)
+    const length = Math.round(60 + rand() * 140)
+    s += `<rect class="streak${['', ' s2', ' s3'][i % 3] ?? ''}" x="${x}" y="${y}" width="${length}" height="2"/>`
+  }
+
+  return s
+}
+
+const ASTEROID = ['a0', 'a1', 'a2', 'a3'] as const
+
+// ---------------------------------------------------------------- the hunt
+
+const FORMATION: readonly (readonly [number, number])[] = [
+  [1270, 290], [1410, 340], [1280, 410], [1420, 470], [1290, 540], [1410, 600],
+]
+
+function healthHud(): string {
+  let segments = ''
+  for (let i = 0; i < 16; i++) {
+    segments += `M${333 + i * 13.4} 78h10v12h-10z`
+  }
+
+  return (
+    '<rect class="navy" x="330" y="58" width="220" height="8"/><rect class="cyan" x="330" y="58" width="150" height="8"/>' +
+    `<rect class="frame" x="330" y="74" width="220" height="20"/><path class="seg" d="${segments}"/>` +
+    `<path class="lime" d="${pixelText('HELIX', 330, 104, 2.2)}"/>` +
+    `<path class="limed" d="${pixelText('LASER', 330, 126, 1.7)}"/>`
+  )
+}
+
+function score(points: number): string {
+  const digits = String(Math.min(points, 99999999))
+  const px = 4
+  const width = digits.length * 6 * px
+  const x = 1516 - width
+
+  return (
+    `<path class="shade" d="${pixelText(digits, x + 3, 63, px)}"/><path class="lime" d="${pixelText(digits, x, 60, px)}"/>` +
+    sprite(COIN, { r: 'coin', k: 'coink' }, 1524, 59, 3.2)
+  )
+}
+
+function bounties(caught: number, fresh: boolean): string {
+  let s = `<path class="lime" d="${pixelText('BOUNTIES', 1290, 112, 1.6)}"/>`
+
+  for (let i = 0; i < LIEUTENANTS; i++) {
+    const x = 1290 + i * 34
+    const done = i < caught
+    const mask = sprite(MASK, MASK_COLORS, x, 128, 3)
+    const drawn = done ? `${mask}<path class="lime" d="${bitmap(CROSS, x + 3, 129, 3)}"/>` : `<g class="dim">${mask}</g>`
+    s += fresh && done && i === caught - 1 ? `<g class="pop">${drawn}</g>` : drawn
+  }
+
+  return s
+}
+
+function chips(equipped: number, fresh: boolean): string {
+  let s = `<path class="lime" d="${pixelText('EQUIPPED', 1250, 816, 1.8)}"/>`
+
+  CHIPS.forEach((chip, i) => {
+    const x = 1250 + i * 74
+    const on = i < equipped
+    s += `<rect class="slot" x="${x}" y="834" width="66" height="86"/><rect class="${on ? 'slotl' : 'slotd'}" x="${x}" y="834" width="66" height="86"/>`
+    if (on) {
+      const icon = sprite(CHIP, { g: 'pin', l: 'chipl', e: chip, d: 'chipd' }, x + 11, 846, 4)
+      s += fresh && i === equipped - 1 ? `<g class="pop">${icon}</g>` : icon
+    }
+    const label = chip.toUpperCase()
+    const px = 1.25
+    s += `<path class="${on ? 'lime' : 'limed'}" d="${pixelText(label, x + 33 - (label.length * 6 * px) / 2, 900, px)}"/>`
+  })
+
+  return s
+}
+
+/** The hunt, drawn from the session's progress. */
+export function spaceScene(progress: SessionProgress): string {
+  const inTurn = progress.turnCalls.length > 0
+  const down = Math.min(WAVE, progress.turnCalls.length)
+  const caught = progress.turnsDone === 0 ? 0 : ((progress.turnsDone - 1) % LIEUTENANTS) + 1
+  const equipped = Math.max(0, Math.min(CHIPS.length, progress.clicks))
+  const points = progress.calls * 100 + progress.turnsDone * 1000 + equipped * 250
+
+  let wave = ''
+  FORMATION.forEach(([x, y], i) => {
+    if (i >= down) {
+      wave += `<g class="bob ${['', 'b2', 'b3'][i % 3] ?? ''}">${sprite(FIGHTER, FIGHTER_COLORS, x, y, 4)}</g>`
+    }
+  })
+  const target = FORMATION[down - 1]
+  if (inTurn && target !== undefined) {
+    const [x, y] = target
+    wave += `<g class="shot"><rect class="boltg" x="${x - 96}" y="${y + 13}" width="100" height="10"/><rect class="bolt" x="${x - 90}" y="${y + 16}" width="94" height="4"/></g>`
+    wave += `<g class="boom">${sprite(BOOM, BOOM_COLORS, x + 12, y - 4, 5)}</g>`
+  }
+
+  const defs =
+    '<defs>' +
+    '<linearGradient id="space" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#0b0a2e"/><stop offset=".55" stop-color="#2a1366"/><stop offset="1" stop-color="#4a1f8a"/></linearGradient>' +
+    '<radialGradient id="nebp"><stop offset="0" stop-color="#ff3dcf" stop-opacity=".28"/><stop offset="1" stop-color="#ff3dcf" stop-opacity="0"/></radialGradient>' +
+    '<radialGradient id="nebc"><stop offset="0" stop-color="#2ad4f0" stop-opacity=".16"/><stop offset="1" stop-color="#2ad4f0" stop-opacity="0"/></radialGradient>' +
+    '<radialGradient id="nebv"><stop offset="0" stop-color="#7a3cff" stop-opacity=".3"/><stop offset="1" stop-color="#7a3cff" stop-opacity="0"/></radialGradient>' +
+    '<clipPath id="world"><circle cx="800" cy="2050" r="1250"/></clipPath>' +
+    '</defs>'
+
+  const space =
+    `<rect class="sp" width="${W}" height="${H}"/>` +
+    '<ellipse cx="300" cy="260" rx="520" ry="300" fill="url(#nebv)"/><ellipse cx="1300" cy="520" rx="520" ry="320" fill="url(#nebp)"/>' +
+    '<ellipse cx="1100" cy="160" rx="420" ry="200" fill="url(#nebc)"/><ellipse cx="420" cy="700" rx="440" ry="240" fill="url(#nebp)"/>' +
+    stars() + `<g transform="translate(80 -12)">${moon()}</g>` + planet() +
+    facetBall(1180, 210, 30, 26, 801, ASTEROID, 0, false) + facetBall(600, 120, 18, 16, 802, ASTEROID, 0, false) +
+    streaks()
+
+  const left =
+    `<g class="LT">${healthHud()}</g>` +
+    '<g class="LB">' +
+    facetBall(420, 690, 36, 30, 803, ASTEROID) +
+    `<g class="bob"><g class="thrust">${sprite(FLAME, FLAME_COLORS, 309, 419, 3.5)}</g>${sprite(CAR, CAR_COLORS, 330, 384, 3.5)}</g>` +
+    '</g>'
+
+  const right =
+    `<g class="RT">${score(points)}${bounties(caught, !inTurn && progress.turnsDone > 0)}${wave}</g>` +
+    `<g class="RB">${facetBall(1480, 730, 48, 40, 804, ASTEROID)}${chips(equipped, !inTurn && equipped > 0)}</g>`
+
+  return (
+    `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${W} ${H}" preserveAspectRatio="xMidYMid slice">` +
+    `<style>${CSS}</style>` +
+    defs + space + left + right +
+    '</svg>'
+  )
+}
+

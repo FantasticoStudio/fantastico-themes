@@ -1,0 +1,10 @@
+{
+  "name": "fantastico-themes",
+  "version": "0.4.0",
+  "description": "Themes for the Claude desktop app from Fantastico Studio games: What Da Font, Odd Rock Out, Green Inferno and Black Paradox, each following Claude's work.",
+  "author": { "name": "Fantastico Studio" },
+  "homepage": "https://github.com/FantasticoStudio/fantastico-themes",
+  "repository": "https://github.com/FantasticoStudio/fantastico-themes",
+  "keywords": ["theme", "mod", "desktop", "games", "pixel-art"],
+  "types": "./types/index.d.ts"
+}
