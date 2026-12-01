@@ -161,6 +161,11 @@ export const register: Register = on => {
     const asked = words.trim()
 
     return { text: (asked === '' ? '' : `No single theme matches "${asked}".\n`) + listing(await chosenTheme($)) }
+  }).catch(($, e, next) => {
+    // A command hook that fails is skipped in silence: answer with the reason instead.
+    const why = next.error.kind === 'timeout' ? 'the app took too long to answer' : (next.error.message ?? 'an unknown error')
+
+    return { text: `/${e.command} did not finish: ${why}. Run it again; if it keeps failing, start a new session.` }
   })
 
   // Each tool call, from the main loop or a subagent, counts.
