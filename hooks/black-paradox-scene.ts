@@ -8,8 +8,11 @@ import type { SessionProgress } from '../types'
 import { facetBall } from './odd-rock-out-scene'
 import { H, W, bitmap, fitRules, pixelText, seeded, sprite } from './scene-kit'
 
-/** Ships in a wave: one goes down for each tool call. */
+/** Ships in a wave: one goes down for each tool call, and a new wave flies in when it is cleared. */
 export const WAVE = 6
+
+/** While Claude works the car fires once in this many milliseconds. */
+export const FIRE_MS = 1000
 
 /** The Hellraisers' lieutenants: one caught for each finished turn. */
 export const LIEUTENANTS = 7
@@ -100,16 +103,29 @@ const CSS = [
   '.v8{fill:#00aaf1}.v9{fill:#7c9db9}.v10{fill:#4d4168}.v11{fill:#23111a}.v12{fill:#ff3d7a}.v13{fill:#ffd23a}.v14{fill:#d02ad0}',
   '.ff{fill:#ff9a2a}.fh{fill:#fff3a0}',
   '.ek{fill:#1a0a1e}.ep{fill:#ff3d8a}.er{fill:#c8243c}.ew{fill:#9ff0ff}.ey{fill:#ffd23a}',
-  '.bh{fill:#ffffff}.by{fill:#ffe14a}.bf{fill:#ff8a2a}.bolt{fill:#9ff8ff}.boltg{fill:#2ad4f0;opacity:.45}',
+  '.bh{fill:#ffffff}.by{fill:#ffe14a}.bf{fill:#ff8a2a}.bolt{fill:#e6ffff}.boltg{fill:#2ad4f0;opacity:.55}.spark{fill:#ffffff}',
   '.lt{fill:#ff3d5e}.lw{fill:#ffe14a}.lk{fill:#1a0a1e}.lime{fill:#b8ff3a}.limed{fill:#4f6e24}.dim{opacity:.28}',
   '.pin{fill:#8a8f9a}.chipl{fill:#ffffff;opacity:.35}.chipd{fill:#1a1a2a}.repair{fill:#3ad46a}.parry{fill:#ffcf3a}.missile{fill:#a66bff}.vampire{fill:#ff7a2a}',
   '.slot{fill:#0d1a10;opacity:.75}.slotl{fill:none;stroke:#b8ff3a;stroke-width:2}.slotd{fill:none;stroke:#4f6e24;stroke-width:2;stroke-dasharray:4 3}',
   '.cyan{fill:#2ad4f0}.navy{fill:#123a70}.frame{fill:none;stroke:#e8f53a;stroke-width:2.5}.seg{fill:#ff3d5e}.coin{fill:#ff2d4a}.coink{fill:#5a0a14}.shade{fill:#0b0a2e;opacity:.55}',
   '@keyframes bob{0%,100%{transform:translate(0,0)}50%{transform:translate(0,-6px)}}.bob{animation:bob 3s ease-in-out infinite}.b2{animation-duration:3.6s;animation-delay:-1s}.b3{animation-duration:4.2s;animation-delay:-2s}',
   '@keyframes thrust{0%,100%{transform:scale(1,1)}50%{transform:scale(1.18,1)}}.thrust{transform-box:fill-box;transform-origin:100% 50%;animation:thrust .9s ease-in-out infinite}',
-  '@keyframes shot{0%{transform:translate(-760px,0);opacity:1}85%{opacity:1}100%{transform:translate(0,0);opacity:0}}.shot{opacity:0;animation:shot .5s ease-in 1 both}',
+  // While Claude works the car fires once a period, for as long as the turn runs:
+  // the bolt leaves the nose (fo) with a muzzle flash (mz), crosses behind the
+  // conversation and reaches the next ship of the wave (fi), which sparks (hit)
+  // and jolts. Each moving part rests where it shows, for a scene held still.
+  // A redraw starts the period again, so each tool call fires a fresh bolt.
+  `@keyframes fo{0%{transform:translate(0px,0);opacity:1}30%{transform:translate(520px,0);opacity:1}31%,100%{transform:translate(520px,0);opacity:0}}.fo{animation:fo ${FIRE_MS}ms linear infinite}`,
+  `@keyframes mz{0%{transform:scale(1);opacity:1}12%,100%{transform:scale(.3);opacity:0}}.mz{transform-box:fill-box;transform-origin:0% 50%;animation:mz ${FIRE_MS}ms ease-out infinite}`,
+  '@keyframes fi{0%,29%{transform:translate(-300px,0);opacity:0}30%{transform:translate(-300px,0);opacity:1}47%{transform:translate(0px,0);opacity:1}48%,100%{transform:translate(0px,0);opacity:0}}',
+  `.fi{animation:fi ${FIRE_MS}ms linear infinite}`,
+  '@keyframes hit{0%,46%{transform:scale(.4);opacity:0}50%{transform:scale(1.1);opacity:1}64%,100%{transform:scale(1.4);opacity:0}}',
+  `.hit{transform-box:fill-box;transform-origin:50% 50%;animation:hit ${FIRE_MS}ms ease-out infinite}`,
+  `@keyframes jolt{0%,47%{transform:translate(0px,0)}52%{transform:translate(6px,0)}62%,100%{transform:translate(0px,0)}}.jolt{animation:jolt ${FIRE_MS}ms linear infinite}`,
+  // A downed ship blows up once, as the tool call lands; a cleared wave makes way for the next, which flies in.
   '@keyframes boom{0%{transform:scale(.3);opacity:0}30%{transform:scale(1.2);opacity:1}100%{transform:scale(1.5);opacity:0}}',
-  '.boom{opacity:0;transform-box:fill-box;transform-origin:50% 50%;animation:boom .9s ease-out .45s 1 both}',
+  '.boom{opacity:0;transform-box:fill-box;transform-origin:50% 50%;animation:boom .9s ease-out 1 both}',
+  '@keyframes enter{0%{transform:translate(320px,0);opacity:0}100%{transform:translate(0px,0);opacity:1}}.enter{animation:enter .8s ease-out 1 both}',
   '@keyframes streak{0%{transform:translate(0,0);opacity:0}20%{opacity:.4}80%{opacity:.4}100%{transform:translate(-260px,0);opacity:0}}',
   '.streak{opacity:0;animation:streak 5s linear infinite}.s2{animation-duration:6.5s;animation-delay:-2s}.s3{animation-duration:4.2s;animation-delay:-3.4s}',
   '@keyframes tw{0%,100%{opacity:1}50%{opacity:.35}}.tw{animation:tw 4s ease-in-out infinite}.tw2{animation-duration:6s;animation-delay:-2s}',
@@ -196,7 +212,31 @@ const FORMATION: readonly (readonly [number, number])[] = [
   [1270, 290], [1410, 340], [1280, 410], [1420, 470], [1290, 540], [1410, 600],
 ]
 
-function healthHud(): string {
+// Where the car's bolts leave its nose, in the car's own group.
+const NOSE_X = 533
+const NOSE_Y = 428
+
+/** The car firing: a bolt leaving the nose and the muzzle flash on it. */
+function carFire(): string {
+  return (
+    `<g class="fo"><rect class="boltg" x="${NOSE_X}" y="${NOSE_Y - 8}" width="130" height="16"/>` +
+    `<rect class="bolt" x="${NOSE_X + 6}" y="${NOSE_Y - 3}" width="118" height="6"/></g>` +
+    `<path class="mz spark" d="M${NOSE_X} ${NOSE_Y - 2}h18v4h-18zM${NOSE_X + 7} ${NOSE_Y - 9}h4v18h-4z"/>`
+  )
+}
+
+/** The car's bolt reaching the ship at (x, y), nose to the left, and its spark. */
+function incoming(x: number, y: number): string {
+  const cy = y + 18
+
+  return (
+    `<g class="fi"><rect class="boltg" x="${x - 112}" y="${cy - 8}" width="116" height="16"/>` +
+    `<rect class="bolt" x="${x - 106}" y="${cy - 3}" width="108" height="6"/></g>` +
+    `<path class="hit spark" d="M${x - 8} ${cy - 2}h20v4h-20zM${x} ${cy - 10}h4v20h-4z"/>`
+  )
+}
+
+function healthHud(firing: boolean): string {
   let segments = ''
   for (let i = 0; i < 16; i++) {
     segments += `M${333 + i * 13.4} 78h10v12h-10z`
@@ -206,7 +246,7 @@ function healthHud(): string {
     '<rect class="navy" x="330" y="58" width="220" height="8"/><rect class="cyan" x="330" y="58" width="150" height="8"/>' +
     `<rect class="frame" x="330" y="74" width="220" height="20"/><path class="seg" d="${segments}"/>` +
     `<path class="lime" d="${pixelText('HELIX', 330, 104, 2.2)}"/>` +
-    `<path class="limed" d="${pixelText('LASER', 330, 126, 1.7)}"/>`
+    `<path class="${firing ? 'lime' : 'limed'}" d="${pixelText('LASER', 330, 126, 1.7)}"/>`
   )
 }
 
@@ -257,23 +297,38 @@ function chips(equipped: number, fresh: boolean): string {
 
 /** The hunt, drawn from the session's progress. */
 export function spaceScene(progress: SessionProgress): string {
-  const inTurn = progress.turnCalls.length > 0
-  const down = Math.min(WAVE, progress.turnCalls.length)
+  // Ships down this turn; turnCalls stands in where an older session has no count.
+  const kills = Math.max(progress.turnCount ?? 0, progress.turnCalls.length)
+  // Claude is at work from the turn's start, before its first tool call.
+  const firing = progress.busy === true || kills > 0
+  const downInWave = firing ? kills % WAVE : 0
+  const waveNumber = Math.floor(kills / WAVE) + 1
+  const lastDown = firing && kills > 0 ? (kills - 1) % WAVE : -1
   const caught = progress.turnsDone === 0 ? 0 : ((progress.turnsDone - 1) % LIEUTENANTS) + 1
   const equipped = Math.max(0, Math.min(CHIPS.length, progress.clicks))
   const points = progress.calls * 100 + progress.turnsDone * 1000 + equipped * 250
 
   let wave = ''
   FORMATION.forEach(([x, y], i) => {
-    if (i >= down) {
-      wave += `<g class="bob ${['', 'b2', 'b3'][i % 3] ?? ''}">${sprite(FIGHTER, FIGHTER_COLORS, x, y, 4)}</g>`
+    if (i < downInWave) {
+      return
     }
+    // The first ship standing is the target: the car's bolts reach it, and it jolts.
+    const ship = sprite(FIGHTER, FIGHTER_COLORS, x, y, 4)
+    const drawn = firing && i === downInWave ? `<g class="jolt">${ship}</g>${incoming(x, y)}` : ship
+    wave += `<g class="bob ${['', 'b2', 'b3'][i % 3] ?? ''}">${drawn}</g>`
   })
-  const target = FORMATION[down - 1]
-  if (inTurn && target !== undefined) {
-    const [x, y] = target
-    wave += `<g class="shot"><rect class="boltg" x="${x - 96}" y="${y + 13}" width="100" height="10"/><rect class="bolt" x="${x - 90}" y="${y + 16}" width="94" height="4"/></g>`
-    wave += `<g class="boom">${sprite(BOOM, BOOM_COLORS, x + 12, y - 4, 5)}</g>`
+  // A wave just cleared: the next one flies in.
+  if (firing && kills > 0 && downInWave === 0) {
+    wave = `<g class="enter">${wave}</g>`
+  }
+  const downed = FORMATION[lastDown]
+  if (downed !== undefined) {
+    const [x, y] = downed
+    wave += `<g class="boom">${sprite(BOOM, BOOM_COLORS, x + 18, y - 4, 4)}</g>`
+  }
+  if (firing) {
+    wave += `<path class="lime" d="${pixelText(`WAVE ${waveNumber}`, 1270, 258, 1.6)}"/>`
   }
 
   const defs =
@@ -294,15 +349,15 @@ export function spaceScene(progress: SessionProgress): string {
     streaks()
 
   const left =
-    `<g class="LT">${healthHud()}</g>` +
+    `<g class="LT">${healthHud(firing)}</g>` +
     '<g class="LB">' +
     facetBall(420, 690, 36, 30, 803, ASTEROID) +
-    `<g class="bob"><g class="thrust">${sprite(FLAME, FLAME_COLORS, 309, 419, 3.5)}</g>${sprite(CAR, CAR_COLORS, 330, 384, 3.5)}</g>` +
+    `<g class="bob"><g class="thrust">${sprite(FLAME, FLAME_COLORS, 309, 419, 3.5)}</g>${sprite(CAR, CAR_COLORS, 330, 384, 3.5)}${firing ? carFire() : ''}</g>` +
     '</g>'
 
   const right =
-    `<g class="RT">${score(points)}${bounties(caught, !inTurn && progress.turnsDone > 0)}${wave}</g>` +
-    `<g class="RB">${facetBall(1480, 730, 48, 40, 804, ASTEROID)}${chips(equipped, !inTurn && equipped > 0)}</g>`
+    `<g class="RT">${score(points)}${bounties(caught, !firing && progress.turnsDone > 0)}${wave}</g>` +
+    `<g class="RB">${facetBall(1480, 730, 48, 40, 804, ASTEROID)}${chips(equipped, !firing && equipped > 0)}</g>`
 
   return (
     `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${W} ${H}" preserveAspectRatio="xMidYMid slice">` +

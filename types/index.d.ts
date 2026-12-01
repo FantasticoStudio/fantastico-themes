@@ -13,6 +13,10 @@ export type SessionProgress = {
   turnsDone: number
   /** Clicks on the bare backdrop. */
   clicks: number
+  /** Tool calls in the current turn, with no cap (turnCalls keeps only the last letters). */
+  turnCount: number
+  /** Whether the main loop's turn is running, from its start (before any tool call) to its end. */
+  busy: boolean
 }
 
 declare module 'claude-code' {
@@ -23,6 +27,8 @@ declare module 'claude-code' {
       calls: Shaped<SessionProgress['calls']>
       turnsDone: Shaped<SessionProgress['turnsDone']>
       clicks: Shaped<SessionProgress['clicks']>
+      turnCount: Shaped<SessionProgress['turnCount']>
+      busy: Shaped<SessionProgress['busy']>
     }
   }
 }

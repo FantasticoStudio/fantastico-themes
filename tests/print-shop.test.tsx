@@ -2,6 +2,7 @@ import { expect, test } from 'claude-code/testing'
 import type { On } from 'claude-code'
 
 import type { SessionProgress } from '../types'
+import { WAVE, spaceScene } from '../hooks/black-paradox'
 import { GNOMES, PILE_SIZE, findOf, gardenScene } from '../hooks/odd-rock-out'
 import { THEMES, matchTheme } from '../hooks/register'
 import { FLOOR_SORTS, POSTER_COUNT, STICK_SIZE } from '../hooks/what-da-font'
@@ -20,13 +21,15 @@ function watchState(on: On): Map<string, unknown> {
   return latest
 }
 
-const EMPTY: SessionProgress = { turnCalls: [], prints: [], calls: 0, turnsDone: 0, clicks: 0 }
+const EMPTY: SessionProgress = { turnCalls: [], prints: [], calls: 0, turnsDone: 0, clicks: 0, turnCount: 0, busy: false }
 const FULL: SessionProgress = {
   turnCalls: Array.from({ length: STICK_SIZE }, () => 'W'),
   prints: Array.from({ length: POSTER_COUNT }, () => 'WMWMWMWMWM'),
   calls: 99999,
   turnsDone: 9999,
   clicks: Math.max(FLOOR_SORTS, GNOMES),
+  turnCount: 9999,
+  busy: true,
 }
 
 test('every scene, empty or full, stays under the size limit and pure vector', async () => {
@@ -108,4 +111,57 @@ test("a subagent's turn end finishes nothing", async ($, on) => {
   await $.turn.complete({ answer: '', durationMs: 5, isAborted: false, turnId: 't2', agentId: 'a1', reason: 'answer' })
   expect(state.get('turnCalls')).toEqual(['G'])
   expect(state.has('prints')).toBe(false)
+})
+
+test('the car fires for the whole turn, and each tool call downs a ship', async () => {
+  const ships = (svg: string): number => svg.split('class="ep"').length - 1
+  const has = (svg: string, part: string): boolean => svg.includes(part)
+  const idle = spaceScene(EMPTY)
+  const started = spaceScene({ ...EMPTY, busy: true })
+  const three = spaceScene({ ...EMPTY, busy: true, turnCount: 3 })
+  const cleared = spaceScene({ ...EMPTY, busy: true, turnCount: WAVE })
+  const next = spaceScene({ ...EMPTY, busy: true, turnCount: WAVE + 1 })
+
+  // At rest: the whole wave, no fire.
+  expect(ships(idle)).toBe(WAVE)
+  expect(has(idle, 'class="fo"') || has(idle, 'class="fi"') || has(idle, 'class="boom"')).toBe(false)
+
+  // From the turn's start, before any tool call, the car fires at the first ship.
+  expect(ships(started)).toBe(WAVE)
+  expect(has(started, 'class="fo"') && has(started, 'class="fi"') && has(started, 'class="jolt"')).toBe(true)
+  expect(has(started, 'class="boom"')).toBe(false)
+
+  // Three calls: three ships down, the last one blowing up, still firing.
+  expect(ships(three)).toBe(WAVE - 3)
+  expect(has(three, 'class="boom"') && has(three, 'class="fo"')).toBe(true)
+
+  // A cleared wave makes way for the next, which flies in.
+  expect(ships(cleared)).toBe(WAVE)
+  expect(has(cleared, 'class="enter"') && has(cleared, 'class="boom"')).toBe(true)
+  expect(ships(next)).toBe(WAVE - 1)
+  expect(has(next, 'class="enter"')).toBe(false)
+
+  // A turn reloaded from an older version, with letters and no count, still fires.
+  expect(ships(spaceScene({ ...EMPTY, turnCalls: ['R', 'B'] }))).toBe(WAVE - 2)
+})
+
+test("the main loop's turn makes the session busy until it ends", async ($, on) => {
+  on('turn.start', ($, e) => ({ turnId: e.turnId }))
+  on('tool.call', () => ({ result: {} }))
+  on('turn.complete', () => ({ text: '' }))
+  const state = watchState(on)
+
+  await $.turn.start({ text: '', turnId: 'sub', agentId: 'a1' })
+  expect(state.has('busy')).toBe(false)
+
+  await $.turn.start({ text: 'go', turnId: 't1' })
+  expect(state.get('busy')).toBe(true)
+  for (let i = 0; i < 12; i++) {
+    await $.tool.call({ tool: 'Read', file_path: `/tmp/${i}.txt` })
+  }
+  expect(state.get('turnCount')).toBe(12)
+
+  await $.turn.complete({ answer: 'done', durationMs: 10, isAborted: false, turnId: 't1', reason: 'answer' })
+  expect(state.get('busy')).toBe(false)
+  expect(state.get('turnCount')).toBe(0)
 })

@@ -57,7 +57,8 @@ Claude's replies sit in the game's dialog box, with its red bar; your messages a
 
 Space as *Black Paradox* draws it: pixel art over a violet nebula, a pale moon, a blue planet below and purple asteroids. The bounty hunter's gullwing car faces a wave of the Hellraisers' ships, under the game's HUD. Dark only, as space is.
 
-- **Every tool call is a laser shot**: a ship of the wave goes down and the score goes up.
+- **While Claude works, the car keeps firing** at the next ship of the wave.
+- **Every tool call downs a ship** and the score goes up; when the wave is cleared, the next one flies in.
 - **Every finished turn catches one of the seven lieutenants**: their masks fill the bounty row.
 - **Click the bare backdrop** to equip a chip from the garage: repair, parry, missile, vampire.
 

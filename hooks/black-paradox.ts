@@ -148,5 +148,5 @@ export const blackParadox: Theme = {
   clickLimit: CHIPS.length,
   clickDone: 'Loadout complete: four chips equipped.',
   problems: palette.problems,
-  blurb: 'the bounty hunt: a laser shot for every tool call, a lieutenant caught for every finished turn, a chip equipped for every click',
+  blurb: 'the bounty hunt: the car fires while Claude works, a ship down for every tool call, a lieutenant caught for every finished turn, a chip equipped for every click',
 }

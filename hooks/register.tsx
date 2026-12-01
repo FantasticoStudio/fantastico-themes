@@ -36,6 +36,8 @@ const prints = atom({ plugin: 'fantastico-themes', key: 'prints' } as const, [] 
 const calls = atom({ plugin: 'fantastico-themes', key: 'calls' } as const, 0, { shape: 'calls-1' })
 const turnsDone = atom({ plugin: 'fantastico-themes', key: 'turnsDone' } as const, 0, { shape: 'turns-done-1' })
 const clicks = atom({ plugin: 'fantastico-themes', key: 'clicks' } as const, 0, { shape: 'clicks-1' })
+const turnCount = atom({ plugin: 'fantastico-themes', key: 'turnCount' } as const, 0, { shape: 'turn-count-1' })
+const busy = atom({ plugin: 'fantastico-themes', key: 'busy' } as const, false, { shape: 'busy-1' })
 
 /** The letter a tool call sets: the first letter of the tool's own name. */
 export function letterOf(tool: string): string {
@@ -122,6 +124,8 @@ export const register: Register = on => {
       })
     }
     await $.command.register({ name: commandFor(OFF), description: "Turn the Fantastico Studio theme off, back to the app's own look", immediate: true })
+    // A session that closed mid-turn would otherwise come back still working.
+    await update($, busy, () => false)
     const theme = themeOf(await chosenTheme($))
 
     if (theme !== undefined) {
@@ -168,9 +172,19 @@ export const register: Register = on => {
     return { text: `/${e.command} did not finish: ${why}. Run it again; if it keeps failing, start a new session.` }
   })
 
+  // The main loop's turn has begun: Claude is at work, before any tool call.
+  on('turn.start', async ($, e, next) => {
+    if (e.agentId === undefined) {
+      await update($, busy, () => true)
+    }
+
+    return next(e)
+  })
+
   // Each tool call, from the main loop or a subagent, counts.
   on('tool.call', async ($, e, next) => {
     const letter = letterOf(String(e.tool))
+    await update($, turnCount, count => count + 1)
     await update($, turnCalls, set => [...set, letter].slice(-TURN_LETTERS))
     await update($, calls, count => count + 1)
 
@@ -182,6 +196,8 @@ export const register: Register = on => {
     const result = await next(e)
 
     if (e.agentId === undefined) {
+      await update($, busy, () => false)
+      await update($, turnCount, () => 0)
       const set = await read($, turnCalls)
 
       if (set.length > 0) {
@@ -222,6 +238,8 @@ export const register: Register = on => {
       calls: await read($, calls),
       turnsDone: await read($, turnsDone),
       clicks: await read($, clicks),
+      turnCount: await read($, turnCount),
+      busy: await read($, busy),
     })
 
     return <Svg source={source} alt={theme.alt} isInteractive />
