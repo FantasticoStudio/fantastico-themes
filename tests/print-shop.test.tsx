@@ -4,7 +4,7 @@ import type { On } from 'claude-code'
 import type { SessionProgress } from '../types'
 import { WAVE, spaceScene } from '../hooks/black-paradox'
 import { GNOMES, PILE_SIZE, findOf, gardenScene } from '../hooks/odd-rock-out'
-import { THEMES, matchTheme } from '../hooks/register'
+import { THEMES, chosenTheme, matchTheme, saveChoice } from '../hooks/register'
 import { FLOOR_SORTS, POSTER_COUNT, STICK_SIZE } from '../hooks/what-da-font'
 
 /** Records the last value the mod wrote under each state key, then lets the kit store it. */
@@ -164,4 +164,16 @@ test("the main loop's turn makes the session busy until it ends", async ($, on) 
   await $.turn.complete({ answer: 'done', durationMs: 10, isAborted: false, turnId: 't1', reason: 'answer' })
   expect(state.get('busy')).toBe(false)
   expect(state.get('turnCount')).toBe(0)
+})
+
+test('a store a crash left broken neither hides the theme nor stops the switch', async () => {
+  // The test kit has no store: a stand-in whose file a crash filled with NUL bytes.
+  const broken = 'store file is malformed (JSON Parse error)'
+  const refuse = async (): Promise<never> => {
+    throw new Error(broken)
+  }
+  const $ = { store: { get: refuse, set: refuse } } as unknown as Parameters<typeof chosenTheme>[0]
+
+  expect(await chosenTheme($)).toBe(THEMES[0]?.id)
+  expect(await saveChoice($, 'black-paradox')).toBe(broken)
 })

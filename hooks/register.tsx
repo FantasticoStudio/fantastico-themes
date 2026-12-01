@@ -47,10 +47,34 @@ export function letterOf(tool: string): string {
   return first === '' ? '?' : glyphFor(first)
 }
 
-async function chosenTheme($: EngineInterface): Promise<string> {
-  const stored = await $.store.get(CHOICE)
+/** All the choice needs of `$`. */
+type StoreAccess = { store: Pick<EngineInterface['store'], 'get' | 'set'> }
+
+/**
+ * The theme picked last time, or the first one. A store that can't be read
+ * (a file a crash left half written) counts as no choice, so the theme still
+ * works; saving the next choice then says what is wrong with it.
+ */
+export async function chosenTheme($: StoreAccess): Promise<string> {
+  const stored: unknown = await $.store.get(CHOICE).catch(() => undefined)
 
   return typeof stored === 'string' && (stored === OFF || themeOf(stored) !== undefined) ? stored : (THEMES[0]?.id ?? OFF)
+}
+
+/** Remembers the choice for the next session; says why when the store refuses it, and never stops the switch. */
+export async function saveChoice($: StoreAccess, choice: string): Promise<string | undefined> {
+  try {
+    await $.store.set(CHOICE, choice)
+
+    return undefined
+  } catch (error) {
+    return error instanceof Error ? error.message : String(error)
+  }
+}
+
+/** The line a command adds when the choice could not be saved. */
+function unsavedNote(why: string | undefined): string {
+  return why === undefined ? '' : `\nIt won't be remembered next session: ${why}`
 }
 
 async function setTheme($: EngineInterface, theme: Theme): Promise<ThemeResult> {
@@ -145,20 +169,21 @@ export const register: Register = on => {
     const theme = matchTheme(words)
 
     if (theme === OFF) {
-      await $.store.set(CHOICE, OFF)
+      const unsaved = await saveChoice($, OFF)
       await $.theme.clear()
 
-      return { text: `Theme off. /${commandFor(THEMES[0]?.id ?? '')} brings one back.` }
+      return { text: `Theme off. /${commandFor(THEMES[0]?.id ?? '')} brings one back.${unsavedNote(unsaved)}` }
     }
 
     if (theme !== undefined) {
-      await $.store.set(CHOICE, theme.id)
+      const unsaved = await saveChoice($, theme.id)
       const set = await setTheme($, theme)
 
       return {
-        text: set.isDrawn
-          ? `${theme.title} is on: ${theme.blurb}.`
-          : `${theme.title} is set, but nothing draws it here: ${set.reason}`,
+        text:
+          (set.isDrawn
+            ? `${theme.title} is on: ${theme.blurb}.`
+            : `${theme.title} is set, but nothing draws it here: ${set.reason}`) + unsavedNote(unsaved),
       }
     }
 
