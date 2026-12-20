@@ -1,0 +1,62 @@
+{
+  "id": "green-inferno-light",
+  "label": "Green Inferno",
+  "mode": "light",
+  "seeds": {
+    "background": "#EEEAE0",
+    "foreground": "#1E171A",
+    "primary": "#A62928",
+    "primaryForeground": "#FAF7F0",
+    "codeForeground": "#2F5E2B",
+    "sidebar": "#E3DDD0",
+    "card": "#F8F5EE",
+    "homeGlow": "#A931302E",
+    "border": "#26201D24",
+    "cardBorder": "#A9313036",
+    "link": "#1F636A",
+    "success": "#2E6629",
+    "warning": "#8F5712",
+    "error": "#B82626",
+    "sidebarStrong": "#D8D1C1",
+    "cardStrong": "#FDFBF6",
+    "borderStrong": "#26201D50",
+    "cardBorderStrong": "#A6292862"
+  },
+  "syntax": {
+    "comment": "#6A6256",
+    "punctuation": "#544D44",
+    "property": "#22586B",
+    "deleted": "#B82626",
+    "inserted": "#2E6629",
+    "tag": "#A62928",
+    "constant": "#8C5214",
+    "number": "#965910",
+    "string": "#31642B",
+    "attrName": "#6E467A",
+    "builtin": "#1E6666",
+    "operator": "#9C322C",
+    "variable": "#1E171A",
+    "attrValue": "#31642B",
+    "keyword": "#A62928",
+    "function": "#1F636A",
+    "className": "#6B4278",
+    "regex": "#8C5214"
+  },
+  "wallpapers": {
+    "home": {
+      "src": "assets/green-inferno-home-light.png",
+      "rendering": "pixelated",
+      "opacity": 0.94
+    },
+    "chat": {
+      "src": "assets/green-inferno-chat-light.svg",
+      "rendering": "auto",
+      "opacity": 0.9
+    },
+    "chatColumn": {
+      "src": "assets/green-inferno-chat-column-light.svg",
+      "rendering": "auto",
+      "opacity": 0.85
+    }
+  }
+}

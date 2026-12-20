@@ -1,0 +1,62 @@
+{
+  "id": "green-inferno-dark",
+  "label": "Green Inferno",
+  "mode": "dark",
+  "seeds": {
+    "background": "#140C12",
+    "foreground": "#ECE8DC",
+    "primary": "#C4342E",
+    "primaryForeground": "#FAF7F0",
+    "codeForeground": "#8CC270",
+    "sidebar": "#0D070C",
+    "card": "#1E151B",
+    "homeGlow": "#A9313046",
+    "border": "#CBD1BE24",
+    "cardBorder": "#A931303E",
+    "link": "#64BFB5",
+    "success": "#82BD68",
+    "warning": "#E5AE66",
+    "error": "#F26B63",
+    "sidebarStrong": "#080407",
+    "cardStrong": "#271C23",
+    "borderStrong": "#CBD1BE4E",
+    "cardBorderStrong": "#C4342E6B"
+  },
+  "syntax": {
+    "comment": "#9E9685",
+    "punctuation": "#C4BDAE",
+    "property": "#7BC4CC",
+    "deleted": "#F26B63",
+    "inserted": "#82BD68",
+    "tag": "#E8635A",
+    "constant": "#E5AE66",
+    "number": "#E8B872",
+    "string": "#98C97E",
+    "attrName": "#C29EC9",
+    "builtin": "#68C4BA",
+    "operator": "#E67A6E",
+    "variable": "#ECE8DC",
+    "attrValue": "#98C97E",
+    "keyword": "#EB655C",
+    "function": "#64BFB5",
+    "className": "#C7A3CF",
+    "regex": "#E5AE66"
+  },
+  "wallpapers": {
+    "home": {
+      "src": "assets/green-inferno-home-dark.png",
+      "rendering": "pixelated",
+      "opacity": 0.92
+    },
+    "chat": {
+      "src": "assets/green-inferno-chat-dark.svg",
+      "rendering": "auto",
+      "opacity": 0.9
+    },
+    "chatColumn": {
+      "src": "assets/green-inferno-chat-column-dark.svg",
+      "rendering": "auto",
+      "opacity": 0.85
+    }
+  }
+}

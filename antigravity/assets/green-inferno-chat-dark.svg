@@ -1,0 +1,225 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1600 1000" preserveAspectRatio="xMidYMid slice">
+  <defs>
+    <!-- Crimson blood-sky VHS horizon bloom (upper right) -->
+    <radialGradient id="gi-crimson-d" cx="84%" cy="18%" r="48%">
+      <stop offset="0%" stop-color="#A93130" stop-opacity="0.12"/>
+      <stop offset="42%" stop-color="#7A1338" stop-opacity="0.065"/>
+      <stop offset="100%" stop-color="#140C12" stop-opacity="0"/>
+    </radialGradient>
+    <!-- Humid Amazon canopy & river-teal undertone (lower left) -->
+    <radialGradient id="gi-jungle-d" cx="16%" cy="76%" r="50%">
+      <stop offset="0%" stop-color="#5D7643" stop-opacity="0.095"/>
+      <stop offset="48%" stop-color="#4F9D96" stop-opacity="0.045"/>
+      <stop offset="100%" stop-color="#140C12" stop-opacity="0"/>
+    </radialGradient>
+    <!-- Subtle VHS camcorder corner vignette -->
+    <radialGradient id="gi-vignette-d" cx="50%" cy="50%" r="72%">
+      <stop offset="56%" stop-color="#0B0509" stop-opacity="0"/>
+      <stop offset="100%" stop-color="#080306" stop-opacity="0.52"/>
+    </radialGradient>
+    <!-- Drifting low river mist along the treeline -->
+    <linearGradient id="gi-mist-d" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="#91A47A" stop-opacity="0"/>
+      <stop offset="48%" stop-color="#91A47A" stop-opacity="0.065"/>
+      <stop offset="100%" stop-color="#140C12" stop-opacity="0"/>
+    </linearGradient>
+    <!-- Slow translucent VHS tracking band -->
+    <linearGradient id="gi-track-d" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="#ECE8DC" stop-opacity="0"/>
+      <stop offset="46%" stop-color="#ECE8DC" stop-opacity="0.032"/>
+      <stop offset="52%" stop-color="#A93130" stop-opacity="0.025"/>
+      <stop offset="100%" stop-color="#ECE8DC" stop-opacity="0"/>
+    </linearGradient>
+    <!-- Horizontal viewfinder hairline fade -->
+    <linearGradient id="gi-rule-d" x1="0" y1="0" x2="1" y2="0">
+      <stop offset="0%" stop-color="#CBD1BE" stop-opacity="0"/>
+      <stop offset="25%" stop-color="#CBD1BE" stop-opacity="0.11"/>
+      <stop offset="50%" stop-color="#A93130" stop-opacity="0.16"/>
+      <stop offset="75%" stop-color="#CBD1BE" stop-opacity="0.11"/>
+      <stop offset="100%" stop-color="#CBD1BE" stop-opacity="0"/>
+    </linearGradient>
+    <!-- Whisper-soft CRT/VHS scanlines -->
+    <pattern id="gi-scan-d" width="4" height="4" patternUnits="userSpaceOnUse">
+      <rect width="4" height="1" fill="#000000" fill-opacity="0.14"/>
+    </pattern>
+    <style>
+      @keyframes gi-rec-blink {
+        0%, 100% { opacity: 0.78; }
+        50% { opacity: 0.20; }
+      }
+      @keyframes gi-track-sweep {
+        0% { transform: translateY(-90px); }
+        100% { transform: translateY(1090px); }
+      }
+      @keyframes gi-mist-drift {
+        0%, 100% { transform: translateX(0px); }
+        50% { transform: translateX(36px); }
+      }
+      @keyframes gi-sway-a {
+        0%, 100% { transform: rotate(0deg); }
+        45% { transform: rotate(1.4deg); }
+        80% { transform: rotate(-0.8deg); }
+      }
+      @keyframes gi-sway-b {
+        0%, 100% { transform: rotate(0deg); }
+        40% { transform: rotate(-1.3deg); }
+        78% { transform: rotate(0.9deg); }
+      }
+      @keyframes gi-reticle-breathe {
+        0%, 100% { opacity: 0.65; }
+        50% { opacity: 1; }
+      }
+      @keyframes gi-mote-a {
+        0%, 100% { transform: translate(0px, 0px); opacity: 0.16; }
+        50% { transform: translate(10px, -18px); opacity: 0.56; }
+      }
+      @keyframes gi-mote-b {
+        0%, 100% { transform: translate(0px, 0px); opacity: 0.12; }
+        50% { transform: translate(-12px, -14px); opacity: 0.44; }
+      }
+      .rec-dot { animation: gi-rec-blink 1.8s ease-in-out infinite; }
+      .vhs-band { animation: gi-track-sweep 19s linear infinite; }
+      .mist-layer { animation: gi-mist-drift 28s ease-in-out infinite; }
+      .reticle { animation: gi-reticle-breathe 11s ease-in-out infinite; }
+      .vine-l { transform-box: fill-box; transform-origin: 20% 0%; animation: gi-sway-a 12s ease-in-out infinite; }
+      .vine-r { transform-box: fill-box; transform-origin: 80% 0%; animation: gi-sway-b 14s ease-in-out -3s infinite; }
+      .palm-sway { transform-box: fill-box; transform-origin: 50% 100%; animation: gi-sway-a 15s ease-in-out -5s infinite; }
+      .mote-1 { animation: gi-mote-a 18s ease-in-out infinite; }
+      .mote-2 { animation: gi-mote-b 23s ease-in-out -6s infinite; }
+      .mote-3 { animation: gi-mote-a 21s ease-in-out -11s infinite; }
+      .mote-4 { animation: gi-mote-b 26s ease-in-out -15s infinite; }
+      @media (prefers-reduced-motion: reduce) {
+        .rec-dot, .vhs-band, .mist-layer, .reticle, .vine-l, .vine-r, .palm-sway, .mote-1, .mote-2, .mote-3, .mote-4 {
+          animation: none;
+        }
+        .vhs-band { opacity: 0; }
+      }
+    </style>
+  </defs>
+
+  <!-- Ambient crimson horizon and jungle canopy undertones -->
+  <rect width="1600" height="1000" fill="url(#gi-crimson-d)"/>
+  <rect width="1600" height="1000" fill="url(#gi-jungle-d)"/>
+
+  <!-- Swaying hanging jungle vines & fronds tucked at upper edges -->
+  <g class="vine-l" fill="#5D7643" fill-opacity="0.11" stroke="#5D7643" stroke-opacity="0.12" stroke-width="1.5">
+    <path d="M118 0 Q108 54 126 112 Q138 158 120 212" fill="none"/>
+    <ellipse cx="104" cy="48" rx="11" ry="4.5" transform="rotate(-32 104 48)"/>
+    <ellipse cx="134" cy="84" rx="11" ry="4.5" transform="rotate(28 134 84)"/>
+    <ellipse cx="110" cy="128" rx="10" ry="4.2" transform="rotate(-34 110 128)"/>
+    <ellipse cx="136" cy="168" rx="9" ry="4" transform="rotate(24 136 168)"/>
+    <path d="M188 0 Q196 42 182 94 Q174 128 186 164" fill="none" stroke-opacity="0.09"/>
+    <ellipse cx="198" cy="56" rx="8.5" ry="3.8" transform="rotate(30 198 56)" fill-opacity="0.08"/>
+    <ellipse cx="174" cy="108" rx="8.5" ry="3.8" transform="rotate(-28 174 108)" fill-opacity="0.08"/>
+  </g>
+  <g class="vine-r" fill="#5D7643" fill-opacity="0.10" stroke="#5D7643" stroke-opacity="0.11" stroke-width="1.5">
+    <path d="M1486 0 Q1496 52 1478 106 Q1468 150 1484 198" fill="none"/>
+    <ellipse cx="1498" cy="44" rx="10.5" ry="4.2" transform="rotate(30 1498 44)"/>
+    <ellipse cx="1470" cy="88" rx="10" ry="4.2" transform="rotate(-30 1470 88)"/>
+    <ellipse cx="1494" cy="134" rx="9.5" ry="4" transform="rotate(26 1494 134)"/>
+  </g>
+
+  <!-- Whisper-soft ghosted central camcorder focus reticle (calm for reading) -->
+  <g class="reticle" fill="none">
+    <!-- Faint focus rectangle corners -->
+    <g stroke="#CBD1BE" stroke-opacity="0.065" stroke-width="1.5" shape-rendering="crispEdges">
+      <path d="M630 370 V340 H664"/>
+      <path d="M970 370 V340 H936"/>
+      <path d="M630 590 V620 H664"/>
+      <path d="M970 590 V620 H936"/>
+    </g>
+    <!-- Delicate center crosshair -->
+    <g stroke="#A93130" stroke-opacity="0.11" stroke-width="1" shape-rendering="crispEdges">
+      <line x1="786" y1="480" x2="795" y2="480"/>
+      <line x1="805" y1="480" x2="814" y2="480"/>
+      <line x1="800" y1="466" x2="800" y2="475"/>
+      <line x1="800" y1="485" x2="800" y2="494"/>
+    </g>
+    <!-- Faint horizontal tape-reference guide -->
+    <line x1="460" y1="744" x2="1140" y2="744" stroke="url(#gi-rule-d)" stroke-width="1" stroke-dasharray="3 9"/>
+  </g>
+
+  <!-- Distant layered jungle canopy silhouette along bottom edge -->
+  <g fill="#23321E" fill-opacity="0.28">
+    <path d="M0 1000 V888 Q72 848 156 876 Q226 838 318 870 Q406 850 492 882 Q582 856 676 888 Q768 864 862 890 Q958 860 1054 886 Q1142 848 1236 874 Q1322 838 1420 864 Q1508 836 1600 866 V1000 Z"/>
+  </g>
+  <g fill="#161D15" fill-opacity="0.46">
+    <path d="M0 1000 V922 Q94 892 198 918 Q304 888 416 922 Q536 900 660 928 Q792 904 924 930 Q1058 898 1188 920 Q1312 886 1446 912 Q1530 894 1600 916 V1000 Z"/>
+  </g>
+  <!-- Ghosted iconic lone tall palm silhouette on far right edge -->
+  <g class="palm-sway" fill="#394A2D" fill-opacity="0.20">
+    <path d="M1414 960 Q1418 852 1424 748 L1431 748 Q1428 852 1425 960 Z"/>
+    <path d="M1427 752 Q1378 726 1344 746 Q1382 742 1426 756 Z"/>
+    <path d="M1427 750 Q1386 704 1358 708 Q1392 718 1426 754 Z"/>
+    <path d="M1428 748 Q1420 692 1434 676 Q1434 712 1430 750 Z"/>
+    <path d="M1429 750 Q1470 704 1502 712 Q1468 724 1430 754 Z"/>
+    <path d="M1429 753 Q1478 730 1510 754 Q1472 748 1430 758 Z"/>
+  </g>
+
+  <!-- Slow drifting humid jungle mist over the bottom treeline -->
+  <g class="mist-layer">
+    <rect x="-60" y="790" width="1720" height="160" fill="url(#gi-mist-d)"/>
+  </g>
+
+  <!-- Subtle drifting forest fireflies / VHS dust motes in the margins -->
+  <g>
+    <circle class="mote-1" cx="168" cy="612" r="2.1" fill="#8CC270"/>
+    <circle class="mote-2" cx="242" cy="744" r="1.7" fill="#E5AE66"/>
+    <circle class="mote-3" cx="112" cy="436" r="1.5" fill="#64BFB5"/>
+    <circle class="mote-4" cx="1444" cy="588" r="2.0" fill="#8CC270"/>
+    <circle class="mote-1" cx="1362" cy="696" r="1.6" fill="#E5AE66"/>
+    <circle class="mote-2" cx="1512" cy="424" r="1.6" fill="#CBD1BE"/>
+    <circle class="mote-3" cx="288" cy="296" r="1.4" fill="#CBD1BE"/>
+    <circle class="mote-4" cx="1328" cy="264" r="1.5" fill="#E5AE66"/>
+  </g>
+
+  <!-- Subtle 1980s Camcorder Viewfinder HUD (quiet, crisp pixel geometry in outer margins) -->
+  <g shape-rendering="crispEdges">
+    <!-- Four corner viewfinder L-brackets -->
+    <g fill="none" stroke="#CBD1BE" stroke-opacity="0.16" stroke-width="2" stroke-dasharray="6 4">
+      <path d="M64 134 V64 H134"/>
+      <path d="M1536 134 V64 H1466"/>
+      <path d="M64 866 V936 H134"/>
+      <path d="M1536 866 V936 H1466"/>
+    </g>
+
+    <!-- Top-center W ───|── T optical zoom scale -->
+    <g fill="#CBD1BE" fill-opacity="0.14">
+      <!-- W -->
+      <path d="M726 62 h2 v8 h2 v-4 h2 v4 h2 v-8 h2 v10 h-10 z"/>
+      <!-- Zoom rail & indicator tick -->
+      <rect x="744" y="66" width="112" height="2"/>
+      <rect x="818" y="62" width="3" height="10" fill="#A93130" fill-opacity="0.34"/>
+      <!-- T -->
+      <path d="M864 62 h10 v2 h-4 v8 h-2 v-8 h-4 z"/>
+    </g>
+
+    <!-- Top-right REC indicator + battery silhouette -->
+    <circle class="rec-dot" cx="1394" cy="96" r="5" fill="#D9463E"/>
+    <g fill="#CBD1BE" fill-opacity="0.20">
+      <!-- Pixel R E C -->
+      <path d="M1408 89 h7 v2 h-5 v2 h5 v2 h-5 v4 h-2 z M1413 91 h2 v2 h-2 z M1413 95 h2 v4 h-2 z"/>
+      <path d="M1419 89 h7 v2 h-5 v2 h4 v2 h-4 v2 h5 v2 h-7 z"/>
+      <path d="M1430 89 h7 v2 h-5 v6 h5 v2 h-7 z"/>
+      <!-- Pixel Battery icon -->
+      <path d="M1446 89 h22 v10 h-22 z M1448 91 v6 h18 v-6 z"/>
+      <rect x="1468" y="92" width="3" height="4"/>
+      <rect x="1450" y="92" width="3" height="4"/>
+      <rect x="1455" y="92" width="3" height="4"/>
+      <rect x="1460" y="92" width="3" height="4"/>
+    </g>
+
+    <!-- Top-left SP / PLAY triangle badge -->
+    <g fill="#CBD1BE" fill-opacity="0.16">
+      <polygon points="104,89 104,99 113,94"/>
+      <!-- Pixel S P -->
+      <path d="M120 89 h7 v2 h-5 v2 h5 v6 h-7 v-2 h5 v-2 h-5 z"/>
+      <path d="M131 89 h7 v6 h-5 v4 h-2 z M133 91 v2 h3 v-2 z"/>
+    </g>
+  </g>
+
+  <!-- Whisper-soft CRT scanlines, corner vignette, and slow VHS tracking band -->
+  <rect width="1600" height="1000" fill="url(#gi-scan-d)"/>
+  <rect width="1600" height="1000" fill="url(#gi-vignette-d)"/>
+  <rect class="vhs-band" x="0" y="0" width="1600" height="72" fill="url(#gi-track-d)"/>
+</svg>

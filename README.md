@@ -39,7 +39,7 @@ Or copy the `antigravity/` folder manually into your global plugins directory:
 - **Windows:** `%USERPROFILE%\.gemini\config\plugins\fantastico-themes\`
 - **macOS / Linux:** `~/.gemini/config/plugins/fantastico-themes/`
 
-Then open **Settings > Appearance > Preset** (or the **Fantastico Studio Themes** card under **Customizations > Plugins**) and select **Black Paradox** or **What Da Font** (both available in Dark and Light modes).
+Then open **Settings > Appearance > Preset** (or the **Fantastico Studio Themes** card under **Customizations > Plugins**) and select **Black Paradox**, **What Da Font**, or **Green Inferno** (all available in Dark and Light modes).
 
 ## What Da Font
 
@@ -73,6 +73,8 @@ The footage from *Green Inferno*, a horror deduction game about a doomed expedit
 - **Click the bare backdrop** to find one of five clues hidden in the shot.
 
 Claude's replies sit in the game's dialog box, with its red bar; your messages are the investigator's pale notes.
+
+**Also available for Google Antigravity** (paired Dark and Light modes): official crimson-sky VHS and archival expedition-dossier palettes with WCAG AA contrast, pixel-art jungle canopy Home wallpapers, and animated 80s camcorder viewfinder Chat backdrops.
 
 ## Black Paradox
 
