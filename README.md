@@ -2,7 +2,7 @@
 
 Themes for the **Claude desktop app** (`claude/`) and **Google Antigravity** (`antigravity/`), drawn from the games of Fantastico Studio, an indie studio in Rome.
 
-In Claude, each scene follows Claude's work: the mod counts tool calls and finished turns, and each game shows them its own way. In Antigravity, the plugin ships paired Dark and Light UI palettes, custom Prism syntax highlighting, pixel-art Home wallpapers, and animated synthwave Chat backdrops.
+In Claude, each scene follows Claude's work: the mod counts tool calls and finished turns, and each game shows them its own way. In Antigravity, the plugin ships paired Dark and Light UI palettes, custom Prism syntax highlighting, custom Home wallpapers, and animated Chat backdrops.
 
 ## Install
 
@@ -39,7 +39,7 @@ Or copy the `antigravity/` folder manually into your global plugins directory:
 - **Windows:** `%USERPROFILE%\.gemini\config\plugins\fantastico-themes\`
 - **macOS / Linux:** `~/.gemini/config/plugins/fantastico-themes/`
 
-Then open **Settings > Appearance > Preset** (or the **Fantastico Studio Themes** card under **Customizations > Plugins**) and select **Black Paradox** (available in both Dark and Light modes).
+Then open **Settings > Appearance > Preset** (or the **Fantastico Studio Themes** card under **Customizations > Plugins**) and select **Black Paradox** or **What Da Font** (both available in Dark and Light modes).
 
 ## What Da Font
 
@@ -51,6 +51,8 @@ The print shop from *What Da Font: Tidy Up the Print Shop*. Cream walls, a navy 
 - **Click the bare backdrop** to tidy a sort off the floor.
 
 Your messages are the master's notes on yellow paper; Claude's replies sit on the cream panel of the game's interface.
+
+**Also available for Google Antigravity** (paired Dark and Light modes): official sunlit parchment and lamp-lit walnut palettes with WCAG AA contrast, 1920s print-shop Home wallpapers, and animated typographic specimen Chat backdrops.
 
 ## Odd Rock Out
 

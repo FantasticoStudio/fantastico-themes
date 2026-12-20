@@ -1,0 +1,44 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1000 1000" preserveAspectRatio="none">
+  <defs>
+    <!-- Primary letterpress brass-to-teal margin rule -->
+    <linearGradient id="wdf-rail-d" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="#E2A447" stop-opacity="0"/>
+      <stop offset="12%" stop-color="#E2A447" stop-opacity="0.24"/>
+      <stop offset="50%" stop-color="#CFBF9F" stop-opacity="0.14"/>
+      <stop offset="88%" stop-color="#44AEB9" stop-opacity="0.20"/>
+      <stop offset="100%" stop-color="#44AEB9" stop-opacity="0"/>
+    </linearGradient>
+    <!-- Secondary finer inner proof-galley rule -->
+    <linearGradient id="wdf-rail-inner-d" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="#EB6E65" stop-opacity="0"/>
+      <stop offset="18%" stop-color="#EB6E65" stop-opacity="0.14"/>
+      <stop offset="50%" stop-color="#E2A447" stop-opacity="0.09"/>
+      <stop offset="82%" stop-color="#EB6E65" stop-opacity="0.14"/>
+      <stop offset="100%" stop-color="#EB6E65" stop-opacity="0"/>
+    </linearGradient>
+    <!-- Soft lamp-lit parchment outer gutter edge tints -->
+    <linearGradient id="wdf-edge-dl" x1="0" y1="0" x2="1" y2="0">
+      <stop offset="0%" stop-color="#E2A447" stop-opacity="0.055"/>
+      <stop offset="100%" stop-color="#E2A447" stop-opacity="0"/>
+    </linearGradient>
+    <linearGradient id="wdf-edge-dr" x1="1" y1="0" x2="0" y2="0">
+      <stop offset="0%" stop-color="#44AEB9" stop-opacity="0.045"/>
+      <stop offset="100%" stop-color="#44AEB9" stop-opacity="0"/>
+    </linearGradient>
+  </defs>
+  <!-- Soft outer reading gutter tints -->
+  <rect x="0" y="54" width="22" height="892" fill="url(#wdf-edge-dl)"/>
+  <rect x="978" y="54" width="22" height="892" fill="url(#wdf-edge-dr)"/>
+  <!-- Distortion-free double letterpress proof-sheet margin rules -->
+  <line x1="4" y1="22" x2="4" y2="978" stroke="url(#wdf-rail-d)" stroke-width="1" vector-effect="non-scaling-stroke"/>
+  <line x1="9" y1="48" x2="9" y2="952" stroke="url(#wdf-rail-inner-d)" stroke-width="0.75" vector-effect="non-scaling-stroke"/>
+  <line x1="996" y1="22" x2="996" y2="978" stroke="url(#wdf-rail-d)" stroke-width="1" vector-effect="non-scaling-stroke"/>
+  <line x1="991" y1="48" x2="991" y2="952" stroke="url(#wdf-rail-inner-d)" stroke-width="0.75" vector-effect="non-scaling-stroke"/>
+  <!-- Distortion-free crimson rubrication corner registration ticks -->
+  <g stroke="#EB6E65" stroke-opacity="0.28" stroke-width="1.5" vector-effect="non-scaling-stroke">
+    <line x1="4" y1="44" x2="4" y2="58"/>
+    <line x1="996" y1="44" x2="996" y2="58"/>
+    <line x1="4" y1="942" x2="4" y2="956"/>
+    <line x1="996" y1="942" x2="996" y2="956"/>
+  </g>
+</svg>

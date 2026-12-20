@@ -1,0 +1,62 @@
+{
+  "id": "what-da-font-dark",
+  "label": "What Da Font",
+  "mode": "dark",
+  "seeds": {
+    "background": "#1B1611",
+    "foreground": "#F1E6CF",
+    "primary": "#44AEB9",
+    "primaryForeground": "#121819",
+    "codeForeground": "#EBB85B",
+    "sidebar": "#14100C",
+    "card": "#261F18",
+    "homeGlow": "#E2A44738",
+    "border": "#CFBF9F24",
+    "cardBorder": "#D4984434",
+    "link": "#67C6D1",
+    "success": "#82BD68",
+    "warning": "#EAB352",
+    "error": "#EE6E66",
+    "sidebarStrong": "#0E0B08",
+    "cardStrong": "#30271E",
+    "borderStrong": "#CFBF9F4D",
+    "cardBorderStrong": "#E2A44760"
+  },
+  "syntax": {
+    "comment": "#A8977A",
+    "punctuation": "#C9B898",
+    "property": "#8EB4DC",
+    "deleted": "#EE6E66",
+    "inserted": "#82BD68",
+    "tag": "#EB6E65",
+    "constant": "#F0C674",
+    "number": "#EDB857",
+    "string": "#97C97B",
+    "attrName": "#C49EE0",
+    "builtin": "#76CED8",
+    "operator": "#E08962",
+    "variable": "#F1E6CF",
+    "attrValue": "#97C97B",
+    "keyword": "#EB6E65",
+    "function": "#5EC2CD",
+    "className": "#C49EE0",
+    "regex": "#F0C674"
+  },
+  "wallpapers": {
+    "home": {
+      "src": "assets/what-da-font-home-dark.jpg",
+      "rendering": "auto",
+      "opacity": 0.94
+    },
+    "chat": {
+      "src": "assets/what-da-font-chat-dark.svg",
+      "rendering": "auto",
+      "opacity": 0.9
+    },
+    "chatColumn": {
+      "src": "assets/what-da-font-chat-column-dark.svg",
+      "rendering": "auto",
+      "opacity": 0.85
+    }
+  }
+}

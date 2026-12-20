@@ -1,0 +1,193 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1600 1000" preserveAspectRatio="xMidYMid slice">
+  <defs>
+    <!-- Warm morning sunlight bloom from upper left window -->
+    <radialGradient id="wdf-sun-glow-l" cx="16%" cy="18%" r="48%">
+      <stop offset="0%" stop-color="#FFF7DC" stop-opacity="0.58"/>
+      <stop offset="42%" stop-color="#E2A046" stop-opacity="0.11"/>
+      <stop offset="100%" stop-color="#F3EAD6" stop-opacity="0"/>
+    </radialGradient>
+    <!-- Soft petrol-teal studio plaster undertone on right -->
+    <radialGradient id="wdf-teal-glow-l" cx="86%" cy="28%" r="40%">
+      <stop offset="0%" stop-color="#215B66" stop-opacity="0.065"/>
+      <stop offset="55%" stop-color="#2E3D55" stop-opacity="0.03"/>
+      <stop offset="100%" stop-color="#F3EAD6" stop-opacity="0"/>
+    </radialGradient>
+    <!-- Diagonal golden sunbeam shaft -->
+    <linearGradient id="wdf-sunbeam-l" x1="0" y1="0" x2="0.65" y2="1">
+      <stop offset="0%" stop-color="#FFFBF0" stop-opacity="0.40"/>
+      <stop offset="48%" stop-color="#F6D99B" stop-opacity="0.11"/>
+      <stop offset="100%" stop-color="#F3EAD6" stop-opacity="0"/>
+    </linearGradient>
+    <!-- Soft warm bottom wainscot / ochre workbench tint -->
+    <linearGradient id="wdf-wainscot-l" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="#2E3D55" stop-opacity="0"/>
+      <stop offset="24%" stop-color="#2E3D55" stop-opacity="0.055"/>
+      <stop offset="76%" stop-color="#B47A45" stop-opacity="0.08"/>
+      <stop offset="100%" stop-color="#9A6836" stop-opacity="0.11"/>
+    </linearGradient>
+    <!-- Horizontal sepia ink rule fade -->
+    <linearGradient id="wdf-rule-l" x1="0" y1="0" x2="1" y2="0">
+      <stop offset="0%" stop-color="#6E5E49" stop-opacity="0"/>
+      <stop offset="22%" stop-color="#6E5E49" stop-opacity="0.14"/>
+      <stop offset="50%" stop-color="#215B66" stop-opacity="0.16"/>
+      <stop offset="78%" stop-color="#6E5E49" stop-opacity="0.14"/>
+      <stop offset="100%" stop-color="#6E5E49" stop-opacity="0"/>
+    </linearGradient>
+    <!-- Ghosted vermilion rubrication line fade -->
+    <linearGradient id="wdf-red-rule-l" x1="0" y1="0" x2="1" y2="0">
+      <stop offset="0%" stop-color="#A32825" stop-opacity="0"/>
+      <stop offset="30%" stop-color="#A32825" stop-opacity="0.13"/>
+      <stop offset="50%" stop-color="#A32825" stop-opacity="0.19"/>
+      <stop offset="70%" stop-color="#A32825" stop-opacity="0.13"/>
+      <stop offset="100%" stop-color="#A32825" stop-opacity="0"/>
+    </linearGradient>
+    <style>
+      @keyframes wdf-sun-breathe-l {
+        0%, 100% { opacity: 0.84; }
+        50% { opacity: 1; }
+      }
+      @keyframes wdf-mote-la {
+        0%, 100% { transform: translate(0px, 0px); opacity: 0.28; }
+        50% { transform: translate(12px, -22px); opacity: 0.78; }
+      }
+      @keyframes wdf-mote-lb {
+        0%, 100% { transform: translate(0px, 0px); opacity: 0.22; }
+        50% { transform: translate(-10px, -18px); opacity: 0.64; }
+      }
+      @keyframes wdf-sway-l {
+        0%, 100% { transform: rotate(0deg); }
+        35% { transform: rotate(1.1deg); }
+        72% { transform: rotate(-1.1deg); }
+      }
+      @keyframes wdf-spec-l {
+        0%, 100% { opacity: 0.74; }
+        50% { opacity: 1; }
+      }
+      .sun-glow { animation: wdf-sun-breathe-l 10s ease-in-out infinite; }
+      .spec-pulse { animation: wdf-spec-l 12s ease-in-out infinite; }
+      .mote-a { animation: wdf-mote-la 24s ease-in-out infinite; }
+      .mote-b { animation: wdf-mote-lb 29s ease-in-out -7s infinite; }
+      .mote-c { animation: wdf-mote-la 21s ease-in-out -13s infinite; }
+      .mote-d { animation: wdf-mote-lb 33s ease-in-out -19s infinite; }
+      .ivy-sway-1 { transform-box: fill-box; transform-origin: 50% 0%; animation: wdf-sway-l 11s ease-in-out infinite; }
+      .ivy-sway-2 { transform-box: fill-box; transform-origin: 50% 0%; animation: wdf-sway-l 14s ease-in-out -4s infinite; }
+      @media (prefers-reduced-motion: reduce) {
+        .sun-glow, .spec-pulse, .mote-a, .mote-b, .mote-c, .mote-d, .ivy-sway-1, .ivy-sway-2 {
+          animation: none;
+        }
+      }
+    </style>
+  </defs>
+
+  <!-- Daytime sunlit workshop paper atmosphere -->
+  <g class="sun-glow">
+    <rect width="1600" height="1000" fill="url(#wdf-sun-glow-l)"/>
+  </g>
+  <rect width="1600" height="1000" fill="url(#wdf-teal-glow-l)"/>
+  <!-- Diagonal morning sunbeam from arched window -->
+  <polygon points="40,120 280,95 940,840 500,840" fill="url(#wdf-sunbeam-l)"/>
+
+  <!-- Whisper-soft ghosted arched window silhouette on far left -->
+  <g fill="none" stroke="#6B4A2E" stroke-opacity="0.09" stroke-width="2">
+    <path d="M52 440 V214 A104 104 0 0 1 260 214 V440 Z" fill="#CFE3EA" fill-opacity="0.14"/>
+    <line x1="156" y1="110" x2="156" y2="440"/>
+    <line x1="52" y1="286" x2="260" y2="286"/>
+    <line x1="52" y1="364" x2="260" y2="364"/>
+    <line x1="156" y1="214" x2="88" y2="148"/>
+    <line x1="156" y1="214" x2="224" y2="148"/>
+    <rect x="42" y="440" width="228" height="8" rx="2" fill="#6B4A2E" fill-opacity="0.07"/>
+  </g>
+
+  <!-- Subtle swaying hanging ivy tendrils near ceiling beam -->
+  <g class="ivy-sway-1" fill="#4A7A3A" fill-opacity="0.11" stroke="#356629" stroke-opacity="0.12" stroke-width="1.5">
+    <path d="M312 0 Q306 42 318 82 Q326 116 312 154" fill="none"/>
+    <ellipse cx="301" cy="36" rx="8" ry="4" transform="rotate(-28 301 36)"/>
+    <ellipse cx="326" cy="64" rx="8" ry="4" transform="rotate(32 326 64)"/>
+    <ellipse cx="306" cy="96" rx="7.5" ry="4" transform="rotate(-35 306 96)"/>
+    <ellipse cx="326" cy="128" rx="7" ry="3.8" transform="rotate(26 326 128)"/>
+  </g>
+  <g class="ivy-sway-2" fill="#4A7A3A" fill-opacity="0.09" stroke="#356629" stroke-opacity="0.10" stroke-width="1.5">
+    <path d="M1486 0 Q1492 38 1480 76 Q1472 110 1484 140" fill="none"/>
+    <ellipse cx="1496" cy="32" rx="7.5" ry="4" transform="rotate(30 1496 32)"/>
+    <ellipse cx="1472" cy="64" rx="7.5" ry="4" transform="rotate(-30 1472 64)"/>
+    <ellipse cx="1491" cy="98" rx="7" ry="3.6" transform="rotate(28 1491 98)"/>
+  </g>
+
+  <!-- Faint ghosted hanging print clothesline silhouette on far upper right -->
+  <g fill="none" stroke="#6E5E49" stroke-opacity="0.09" stroke-width="1.5">
+    <path d="M1230 78 Q1390 116 1560 70"/>
+    <rect x="1282" y="95" width="54" height="72" rx="2" fill="#FBF6EA" fill-opacity="0.24"/>
+    <rect x="1364" y="102" width="54" height="72" rx="2" fill="#FBF6EA" fill-opacity="0.24"/>
+    <rect x="1446" y="93" width="54" height="72" rx="2" fill="#FBF6EA" fill-opacity="0.24"/>
+    <line x1="1294" y1="112" x2="1324" y2="112" stroke="#A32825" stroke-opacity="0.14" stroke-width="2"/>
+    <line x1="1376" y1="119" x2="1406" y2="119" stroke="#215B66" stroke-opacity="0.14" stroke-width="2"/>
+    <line x1="1458" y1="110" x2="1488" y2="110" stroke="#A32825" stroke-opacity="0.14" stroke-width="2"/>
+  </g>
+
+  <!-- Ghosted central letterpress typographic specimen watermark -->
+  <g class="spec-pulse">
+    <line x1="420" y1="248" x2="1180" y2="248" stroke="url(#wdf-rule-l)" stroke-width="1" stroke-dasharray="4 8"/>
+    <line x1="420" y1="358" x2="1180" y2="358" stroke="url(#wdf-rule-l)" stroke-width="1" stroke-dasharray="3 9"/>
+    <line x1="420" y1="538" x2="1180" y2="538" stroke="url(#wdf-red-rule-l)" stroke-width="1"/>
+    <line x1="420" y1="628" x2="1180" y2="628" stroke="url(#wdf-rule-l)" stroke-width="1" stroke-dasharray="4 8"/>
+
+    <!-- Subtle ghosted letterpress "W" emblem frame -->
+    <g fill="none" stroke="#9A7B4F" stroke-opacity="0.09" stroke-width="1.5">
+      <rect x="650" y="256" width="300" height="276" rx="12" fill="#FFFDF7" fill-opacity="0.16"/>
+      <rect x="664" y="270" width="272" height="248" rx="6" stroke-opacity="0.065"/>
+      <path d="M708 320 L752 468 L800 356 L848 468 L892 320" stroke="#2B231A" stroke-opacity="0.045" stroke-width="3" stroke-linecap="square" stroke-linejoin="miter"/>
+      <line x1="696" y1="320" x2="726" y2="320" stroke="#2B231A" stroke-opacity="0.045" stroke-width="2"/>
+      <line x1="874" y1="320" x2="904" y2="320" stroke="#2B231A" stroke-opacity="0.045" stroke-width="2"/>
+    </g>
+
+    <!-- Delicate vermilion registration crosshairs -->
+    <g stroke="#A32825" stroke-opacity="0.12" stroke-width="1" fill="none">
+      <circle cx="800" cy="186" r="7"/>
+      <line x1="788" y1="186" x2="812" y2="186"/>
+      <line x1="800" y1="174" x2="800" y2="198"/>
+      <circle cx="800" cy="692" r="7"/>
+      <line x1="788" y1="692" x2="812" y2="692"/>
+      <line x1="800" y1="680" x2="800" y2="704"/>
+    </g>
+    <!-- Tiny ochre printer's diamond fleurons -->
+    <g fill="#9A5A0F" fill-opacity="0.14">
+      <rect x="797" y="535" width="6" height="6" transform="rotate(45 800 538)"/>
+      <rect x="630" y="536" width="4" height="4" transform="rotate(45 632 538)"/>
+      <rect x="966" y="536" width="4" height="4" transform="rotate(45 968 538)"/>
+    </g>
+  </g>
+
+  <!-- Subtle sunlit dust motes floating in the morning beam -->
+  <g fill="#FFFDF4">
+    <circle class="mote-a" cx="215" cy="296" r="2.4"/>
+    <circle class="mote-b" cx="348" cy="432" r="2.0"/>
+    <circle class="mote-c" cx="468" cy="548" r="2.6"/>
+    <circle class="mote-d" cx="292" cy="614" r="1.8"/>
+    <circle class="mote-a" cx="562" cy="638" r="2.0"/>
+    <circle class="mote-b" cx="394" cy="348" r="1.8"/>
+    <circle class="mote-c" cx="182" cy="518" r="2.1"/>
+  </g>
+  <!-- Subtle warm golden pollen motes on right -->
+  <g fill="#D48A2E" fill-opacity="0.28">
+    <circle class="mote-b" cx="1294" cy="368" r="1.7"/>
+    <circle class="mote-d" cx="1436" cy="284" r="1.5"/>
+    <circle class="mote-a" cx="1218" cy="488" r="1.6"/>
+  </g>
+
+  <!-- Quiet bottom print-shop wainscot, sepia chair-rail, and scattered ghosted lead sorts -->
+  <rect x="0" y="756" width="1600" height="244" fill="url(#wdf-wainscot-l)"/>
+  <line x1="0" y1="766" x2="1600" y2="766" stroke="url(#wdf-rule-l)" stroke-width="1.2"/>
+  <line x1="0" y1="773" x2="1600" y2="773" stroke="#2E3D55" stroke-opacity="0.06" stroke-width="1"/>
+  <g stroke="#8B7B65" stroke-opacity="0.065" stroke-width="1">
+    <line x1="0" y1="888" x2="1600" y2="888"/>
+    <line x1="0" y1="934" x2="1600" y2="934"/>
+    <line x1="0" y1="976" x2="1600" y2="976"/>
+  </g>
+  <!-- Subtle resting lead sorts along the bottom edges -->
+  <g fill="#80858F" fill-opacity="0.11" stroke="#6E5E49" stroke-opacity="0.11" stroke-width="1">
+    <rect x="136" y="924" width="22" height="11" rx="2" transform="rotate(-14 147 929)"/>
+    <rect x="242" y="952" width="18" height="10" rx="2" transform="rotate(22 251 957)"/>
+    <rect x="1328" y="944" width="22" height="11" rx="2" transform="rotate(16 1339 949)"/>
+    <rect x="1454" y="918" width="20" height="10" rx="2" transform="rotate(-24 1464 923)"/>
+  </g>
+</svg>
