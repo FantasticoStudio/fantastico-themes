@@ -1,0 +1,25 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1000 1000" preserveAspectRatio="none">
+  <defs>
+    <linearGradient id="rail-d" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="#CF3C71" stop-opacity="0"/>
+      <stop offset="14%" stop-color="#CF3C71" stop-opacity="0.22"/>
+      <stop offset="50%" stop-color="#A675FE" stop-opacity="0.14"/>
+      <stop offset="86%" stop-color="#25E2CD" stop-opacity="0.20"/>
+      <stop offset="100%" stop-color="#25E2CD" stop-opacity="0"/>
+    </linearGradient>
+    <linearGradient id="edge-glow-l" x1="0" y1="0" x2="1" y2="0">
+      <stop offset="0%" stop-color="#CF3C71" stop-opacity="0.06"/>
+      <stop offset="100%" stop-color="#CF3C71" stop-opacity="0"/>
+    </linearGradient>
+    <linearGradient id="edge-glow-r" x1="1" y1="0" x2="0" y2="0">
+      <stop offset="0%" stop-color="#25E2CD" stop-opacity="0.05"/>
+      <stop offset="100%" stop-color="#25E2CD" stop-opacity="0"/>
+    </linearGradient>
+  </defs>
+  <!-- Ultra-soft side cockpit edge tints inside the outer reading gutter -->
+  <rect x="0" y="60" width="22" height="880" fill="url(#edge-glow-l)"/>
+  <rect x="978" y="60" width="22" height="880" fill="url(#edge-glow-r)"/>
+  <!-- Distortion-free 1px HUD side rails -->
+  <line x1="4" y1="24" x2="4" y2="976" stroke="url(#rail-d)" stroke-width="1" vector-effect="non-scaling-stroke"/>
+  <line x1="996" y1="24" x2="996" y2="976" stroke="url(#rail-d)" stroke-width="1" vector-effect="non-scaling-stroke"/>
+</svg>

@@ -1,8 +1,12 @@
 # Fantastico Studio themes
 
-Themes for the Claude desktop app, drawn from the games of Fantastico Studio, an indie studio in Rome. Each scene follows Claude's work: the mod counts tool calls and finished turns, and each game shows them its own way.
+Themes for the **Claude desktop app** (`claude/`) and **Google Antigravity** (`antigravity/`), drawn from the games of Fantastico Studio, an indie studio in Rome.
+
+In Claude, each scene follows Claude's work: the mod counts tool calls and finished turns, and each game shows them its own way. In Antigravity, the plugin ships paired Dark and Light UI palettes, custom Prism syntax highlighting, pixel-art Home wallpapers, and animated synthwave Chat backdrops.
 
 ## Install
+
+### Claude Code
 
 At the prompt of a Claude Code terminal session:
 
@@ -21,6 +25,21 @@ claude plugin install fantastico-themes --marketplace FantasticoStudio/fantastic
 In the Claude desktop app, where `/plugin` does not run: click + next to the prompt box, then Plugins, Add marketplace with `FantasticoStudio/fantastico-themes`, then Add plugin.
 
 Then type `/fant` in a session of the desktop app and pick a theme from the command menu.
+
+### Google Antigravity
+
+Install the Antigravity theme plugin directly from the `antigravity/` subfolder via the Antigravity CLI:
+
+```
+agy plugin install https://github.com/FantasticoStudio/fantastico-themes/tree/main/antigravity
+```
+
+Or copy the `antigravity/` folder manually into your global plugins directory:
+
+- **Windows:** `%USERPROFILE%\.gemini\config\plugins\fantastico-themes\`
+- **macOS / Linux:** `~/.gemini/config/plugins/fantastico-themes/`
+
+Then open **Settings > Appearance > Preset** (or the **Fantastico Studio Themes** card under **Customizations > Plugins**) and select **Black Paradox** (available in both Dark and Light modes).
 
 ## What Da Font
 
@@ -64,6 +83,8 @@ Space as *Black Paradox* draws it: pixel art over a violet nebula, a pale moon, 
 
 Claude's replies sit on a dark panel with the menu's neon edge; your messages are on the green screen of the garage's monitor.
 
+**Also available for Google Antigravity** (paired Dark and Light modes): official game palette with WCAG AA contrast, pixel-art `PRDX88` Home wallpapers, and animated synthwave grid & starfield Chat backdrops.
+
 ## Scratcher Simulator
 
 The back room of an Italian bar from *Scratcher Simulator*, a scratch-card roguelike: salmon panelling, a shelf of bottles, a chequered floor, the payphone and the Calcio '86 calendar, and through the bead curtain the green scratch-card machine. By day the bar is lit; by night it is dim and the machine glows. Fictional tickets and fictional money, as in the game.
@@ -87,4 +108,5 @@ Each theme has a quiet ambience and short cues for sending, tool calls and the e
 
 ## Where it draws
 
-Colors, scene, message style and sound draw in the Claude desktop app. The mobile app draws the scene without the style and sound; the terminal and editors draw none of it.
+- **Claude (`claude/`):** Colors, scene, message style and sound draw in the Claude desktop app. The mobile app draws the scene without the style and sound; the terminal and editors draw none of it.
+- **Antigravity (`antigravity/`):** Palettes, syntax highlighting, and Home/Chat wallpapers render in the Antigravity App (both Dark and Light modes, with `prefers-reduced-motion` support).

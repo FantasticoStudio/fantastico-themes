@@ -1,0 +1,13 @@
+{
+  "name": "fantastico-themes",
+  "displayName": "Fantastico Studio Themes",
+  "description": "Paired Dark and Light UI themes for Antigravity drawn from Fantastico Studio's indie games (starting with Black Paradox), with official game palettes, custom syntax highlighting, pixel-art Home wallpapers, and animated synthwave Chat backdrops.",
+  "version": "1.0.0",
+  "author": {
+    "name": "Fantastico Studio",
+    "url": "https://fantasticostudio.it"
+  },
+  "homepage": "https://github.com/FantasticoStudio/fantastico-themes",
+  "repository": "https://github.com/FantasticoStudio/fantastico-themes",
+  "logo": "assets/logo.png"
+}

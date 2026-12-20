@@ -1,0 +1,169 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1600 1000" preserveAspectRatio="xMidYMid slice">
+  <defs>
+    <radialGradient id="nebula-top-l" cx="50%" cy="22%" r="54%">
+      <stop offset="0%" stop-color="#CF3C71" stop-opacity="0.08"/>
+      <stop offset="48%" stop-color="#A675FE" stop-opacity="0.07"/>
+      <stop offset="100%" stop-color="#FAF4F9" stop-opacity="0"/>
+    </radialGradient>
+    <radialGradient id="nebula-right-l" cx="86%" cy="32%" r="36%">
+      <stop offset="0%" stop-color="#0A98AC" stop-opacity="0.06"/>
+      <stop offset="55%" stop-color="#A675FE" stop-opacity="0.04"/>
+      <stop offset="100%" stop-color="#FAF4F9" stop-opacity="0"/>
+    </radialGradient>
+    <radialGradient id="horizon-glow-l" cx="50%" cy="84%" r="58%">
+      <stop offset="0%" stop-color="#CF3C71" stop-opacity="0.11"/>
+      <stop offset="50%" stop-color="#A675FE" stop-opacity="0.06"/>
+      <stop offset="100%" stop-color="#FAF4F9" stop-opacity="0"/>
+    </radialGradient>
+    <linearGradient id="grid-fade-l" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="#B8225A" stop-opacity="0"/>
+      <stop offset="18%" stop-color="#B8225A" stop-opacity="0.18"/>
+      <stop offset="75%" stop-color="#6A31CA" stop-opacity="0.12"/>
+      <stop offset="100%" stop-color="#B8225A" stop-opacity="0.03"/>
+    </linearGradient>
+    <linearGradient id="horizon-line-l" x1="0" y1="0" x2="1" y2="0">
+      <stop offset="0%" stop-color="#B8225A" stop-opacity="0"/>
+      <stop offset="25%" stop-color="#B8225A" stop-opacity="0.16"/>
+      <stop offset="50%" stop-color="#CF3C71" stop-opacity="0.26"/>
+      <stop offset="75%" stop-color="#B8225A" stop-opacity="0.16"/>
+      <stop offset="100%" stop-color="#B8225A" stop-opacity="0"/>
+    </linearGradient>
+    <linearGradient id="tri-grad-l" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="#CF3C71" stop-opacity="0.18"/>
+      <stop offset="65%" stop-color="#6A31CA" stop-opacity="0.11"/>
+      <stop offset="100%" stop-color="#0A98AC" stop-opacity="0.05"/>
+    </linearGradient>
+    <linearGradient id="comet-grad-l" x1="0" y1="0" x2="1" y2="0">
+      <stop offset="0%" stop-color="#0A98AC" stop-opacity="0"/>
+      <stop offset="75%" stop-color="#CF3C71" stop-opacity="0.38"/>
+      <stop offset="100%" stop-color="#6A31CA" stop-opacity="0.58"/>
+    </linearGradient>
+    <clipPath id="grid-clip-l">
+      <rect x="0" y="730" width="1600" height="270"/>
+    </clipPath>
+    <style>
+      @keyframes bp-twinkle-la {
+        0%, 100% { opacity: 0.16; }
+        50% { opacity: 0.62; }
+      }
+      @keyframes bp-twinkle-lb {
+        0%, 100% { opacity: 0.10; }
+        50% { opacity: 0.48; }
+      }
+      @keyframes bp-tri-breathe-l {
+        0%, 100% { opacity: 0.65; }
+        50% { opacity: 1; }
+      }
+      @keyframes bp-scan-l {
+        0% { transform: translateY(0px); opacity: 0; }
+        12% { opacity: 0.19; }
+        82% { opacity: 0.12; }
+        100% { transform: translateY(270px); opacity: 0; }
+      }
+      @keyframes bp-comet-l {
+        0%, 78% { transform: translate(0px, 0px); opacity: 0; }
+        81% { opacity: 0.55; }
+        94% { transform: translate(-260px, 118px); opacity: 0; }
+        100% { transform: translate(-260px, 118px); opacity: 0; }
+      }
+      .tw-a { animation: bp-twinkle-la 5.6s ease-in-out infinite; }
+      .tw-b { animation: bp-twinkle-lb 7.4s ease-in-out 1.8s infinite; }
+      .tw-c { animation: bp-twinkle-la 6.8s ease-in-out 3.1s infinite; }
+      .tri-pulse { animation: bp-tri-breathe-l 10s ease-in-out infinite; }
+      .scan-1 { animation: bp-scan-l 12s linear infinite; }
+      .scan-2 { animation: bp-scan-l 12s linear -3s infinite; }
+      .scan-3 { animation: bp-scan-l 12s linear -6s infinite; }
+      .scan-4 { animation: bp-scan-l 12s linear -9s infinite; }
+      .comet { animation: bp-comet-l 16s ease-out infinite; }
+      @media (prefers-reduced-motion: reduce) {
+        .tw-a, .tw-b, .tw-c, .tri-pulse, .scan-1, .scan-2, .scan-3, .scan-4, .comet {
+          animation: none;
+        }
+        .comet { opacity: 0; }
+      }
+    </style>
+  </defs>
+
+  <!-- Subtle daylight synthwave ambient blooms -->
+  <rect width="1600" height="1000" fill="url(#nebula-top-l)"/>
+  <rect width="1600" height="1000" fill="url(#nebula-right-l)"/>
+  <rect width="1600" height="1000" fill="url(#horizon-glow-l)"/>
+
+  <!-- Ghosted iconic Black Paradox inverted triangle -->
+  <g class="tri-pulse">
+    <polygon points="565,168 1035,168 800,596" fill="#FFFFFF" fill-opacity="0.22" stroke="url(#tri-grad-l)" stroke-width="2"/>
+    <polygon points="582,179 1018,179 800,574" fill="none" stroke="#6A31CA" stroke-opacity="0.06" stroke-width="1"/>
+  </g>
+
+  <!-- Subtle pixel sparkles -->
+  <g shape-rendering="crispEdges">
+    <rect class="tw-a" x="148" y="112" width="3" height="3" fill="#CF3C71"/>
+    <rect class="tw-b" x="284" y="196" width="2" height="2" fill="#6A31CA"/>
+    <rect class="tw-c" x="412" y="88" width="3" height="3" fill="#0A98AC"/>
+    <rect class="tw-b" x="526" y="264" width="2" height="2" fill="#B8225A"/>
+    <rect class="tw-a" x="688" y="118" width="2" height="2" fill="#6A31CA"/>
+    <rect class="tw-c" x="762" y="232" width="3" height="3" fill="#CF3C71"/>
+    <rect class="tw-b" x="844" y="308" width="2" height="2" fill="#0A98AC"/>
+    <rect class="tw-a" x="936" y="104" width="3" height="3" fill="#6A31CA"/>
+    <rect class="tw-c" x="1112" y="176" width="2" height="2" fill="#CF3C71"/>
+    <rect class="tw-a" x="1264" y="92" width="3" height="3" fill="#6A31CA"/>
+    <rect class="tw-b" x="1392" y="218" width="3" height="3" fill="#0A98AC"/>
+    <rect class="tw-c" x="1488" y="138" width="2" height="2" fill="#CF3C71"/>
+    <rect class="tw-b" x="118" y="420" width="2" height="2" fill="#6A31CA"/>
+    <rect class="tw-a" x="246" y="532" width="3" height="3" fill="#CF3C71"/>
+    <rect class="tw-c" x="372" y="618" width="2" height="2" fill="#0A98AC"/>
+    <rect class="tw-b" x="1228" y="544" width="3" height="3" fill="#6A31CA"/>
+    <rect class="tw-a" x="1354" y="438" width="2" height="2" fill="#CF3C71"/>
+    <rect class="tw-c" x="1474" y="592" width="3" height="3" fill="#0A98AC"/>
+    <!-- 4-point pixel sparkle accents -->
+    <g class="tw-a" fill="#CF3C71" opacity="0.4">
+      <rect x="206" y="280" width="8" height="2"/>
+      <rect x="209" y="277" width="2" height="8"/>
+    </g>
+    <g class="tw-c" fill="#0A98AC" opacity="0.38">
+      <rect x="1316" y="294" width="8" height="2"/>
+      <rect x="1319" y="291" width="2" height="8"/>
+    </g>
+    <g class="tw-b" fill="#6A31CA" opacity="0.35">
+      <rect x="796" y="410" width="8" height="2"/>
+      <rect x="799" y="407" width="2" height="8"/>
+    </g>
+  </g>
+
+  <!-- Occasional gentle daylight shooting star -->
+  <g class="comet">
+    <line x1="1380" y1="120" x2="1444" y2="91" stroke="url(#comet-grad-l)" stroke-width="2" stroke-linecap="square"/>
+    <rect x="1378" y="119" width="3" height="3" fill="#6A31CA"/>
+  </g>
+
+  <!-- Subtle synthwave perspective horizon grid at bottom -->
+  <line x1="0" y1="730" x2="1600" y2="730" stroke="url(#horizon-line-l)" stroke-width="1.5"/>
+  <g clip-path="url(#grid-clip-l)">
+    <g stroke="url(#grid-fade-l)" stroke-width="1.2">
+      <line x1="800" y1="730" x2="800" y2="1000"/>
+      <line x1="720" y1="730" x2="610" y2="1000"/>
+      <line x1="880" y1="730" x2="990" y2="1000"/>
+      <line x1="640" y1="730" x2="410" y2="1000"/>
+      <line x1="960" y1="730" x2="1190" y2="1000"/>
+      <line x1="560" y1="730" x2="190" y2="1000"/>
+      <line x1="1040" y1="730" x2="1410" y2="1000"/>
+      <line x1="480" y1="730" x2="-40" y2="1000"/>
+      <line x1="1120" y1="730" x2="1640" y2="1000"/>
+      <line x1="390" y1="730" x2="-280" y2="1000"/>
+      <line x1="1210" y1="730" x2="1880" y2="1000"/>
+      <line x1="290" y1="730" x2="-520" y2="1000"/>
+      <line x1="1310" y1="730" x2="2120" y2="1000"/>
+    </g>
+    <g stroke="#B8225A" stroke-width="1" stroke-opacity="0.10">
+      <line x1="0" y1="752" x2="1600" y2="752"/>
+      <line x1="0" y1="784" x2="1600" y2="784"/>
+      <line x1="0" y1="828" x2="1600" y2="828"/>
+      <line x1="0" y1="888" x2="1600" y2="888"/>
+      <line x1="0" y1="964" x2="1600" y2="964"/>
+    </g>
+    <line class="scan-1" x1="0" y1="730" x2="1600" y2="730" stroke="#CF3C71" stroke-width="1.2"/>
+    <line class="scan-2" x1="0" y1="730" x2="1600" y2="730" stroke="#6A31CA" stroke-width="1.2"/>
+    <line class="scan-3" x1="0" y1="730" x2="1600" y2="730" stroke="#CF3C71" stroke-width="1.2"/>
+    <line class="scan-4" x1="0" y1="730" x2="1600" y2="730" stroke="#6A31CA" stroke-width="1.2"/>
+  </g>
+</svg>

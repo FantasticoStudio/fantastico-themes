@@ -1,0 +1,62 @@
+{
+  "id": "black-paradox-light",
+  "label": "Black Paradox",
+  "mode": "light",
+  "seeds": {
+    "background": "#FAF4F9",
+    "foreground": "#1E1333",
+    "primary": "#B8225A",
+    "primaryForeground": "#FFFFFF",
+    "codeForeground": "#006E80",
+    "sidebar": "#F2E8F4",
+    "card": "#FFFFFF",
+    "homeGlow": "#CF3C7130",
+    "border": "#5A199124",
+    "cardBorder": "#87164628",
+    "link": "#6A31CA",
+    "success": "#2E7D0B",
+    "warning": "#9A6200",
+    "error": "#C81E4A",
+    "sidebarStrong": "#EAE0EE",
+    "cardStrong": "#FFFFFF",
+    "borderStrong": "#5A19914A",
+    "cardBorderStrong": "#87164652"
+  },
+  "syntax": {
+    "comment": "#715E8A",
+    "punctuation": "#5E4D78",
+    "property": "#9E2264",
+    "deleted": "#C81E4A",
+    "inserted": "#2E7D0B",
+    "tag": "#B8225A",
+    "constant": "#9A5B00",
+    "number": "#A65400",
+    "string": "#247329",
+    "attrName": "#6A31CA",
+    "builtin": "#00768A",
+    "operator": "#B8225A",
+    "variable": "#1E1333",
+    "attrValue": "#247329",
+    "keyword": "#B8225A",
+    "function": "#006E80",
+    "className": "#6A31CA",
+    "regex": "#9A5B00"
+  },
+  "wallpapers": {
+    "home": {
+      "src": "assets/black-paradox-home-light.png",
+      "rendering": "pixelated",
+      "opacity": 0.94
+    },
+    "chat": {
+      "src": "assets/black-paradox-chat-light.svg",
+      "rendering": "auto",
+      "opacity": 0.9
+    },
+    "chatColumn": {
+      "src": "assets/black-paradox-chat-column-light.svg",
+      "rendering": "auto",
+      "opacity": 0.85
+    }
+  }
+}

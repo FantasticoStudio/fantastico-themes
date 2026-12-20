@@ -1,0 +1,23 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1000 1000" preserveAspectRatio="none">
+  <defs>
+    <linearGradient id="rail-l" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="#B8225A" stop-opacity="0"/>
+      <stop offset="14%" stop-color="#B8225A" stop-opacity="0.18"/>
+      <stop offset="50%" stop-color="#6A31CA" stop-opacity="0.12"/>
+      <stop offset="86%" stop-color="#0A98AC" stop-opacity="0.16"/>
+      <stop offset="100%" stop-color="#0A98AC" stop-opacity="0"/>
+    </linearGradient>
+    <linearGradient id="edge-glow-ll" x1="0" y1="0" x2="1" y2="0">
+      <stop offset="0%" stop-color="#CF3C71" stop-opacity="0.045"/>
+      <stop offset="100%" stop-color="#CF3C71" stop-opacity="0"/>
+    </linearGradient>
+    <linearGradient id="edge-glow-lr" x1="1" y1="0" x2="0" y2="0">
+      <stop offset="0%" stop-color="#0A98AC" stop-opacity="0.04"/>
+      <stop offset="100%" stop-color="#0A98AC" stop-opacity="0"/>
+    </linearGradient>
+  </defs>
+  <rect x="0" y="60" width="22" height="880" fill="url(#edge-glow-ll)"/>
+  <rect x="978" y="60" width="22" height="880" fill="url(#edge-glow-lr)"/>
+  <line x1="4" y1="24" x2="4" y2="976" stroke="url(#rail-l)" stroke-width="1" vector-effect="non-scaling-stroke"/>
+  <line x1="996" y1="24" x2="996" y2="976" stroke="url(#rail-l)" stroke-width="1" vector-effect="non-scaling-stroke"/>
+</svg>
