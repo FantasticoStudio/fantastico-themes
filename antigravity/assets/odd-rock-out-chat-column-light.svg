@@ -1,0 +1,44 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1000 1000" preserveAspectRatio="none">
+  <defs>
+    <!-- Primary cottage shutter-blue to sunlit honey-ochre vertical rail -->
+    <linearGradient id="oro-rail-l" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="#2A679E" stop-opacity="0"/>
+      <stop offset="12%" stop-color="#2A679E" stop-opacity="0.22"/>
+      <stop offset="50%" stop-color="#5B6954" stop-opacity="0.14"/>
+      <stop offset="88%" stop-color="#9E4422" stop-opacity="0.22"/>
+      <stop offset="100%" stop-color="#9E4422" stop-opacity="0"/>
+    </linearGradient>
+    <!-- Fine inner dashed kraft-parcel twine guide -->
+    <linearGradient id="oro-rail-inner-l" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="#346E24" stop-opacity="0"/>
+      <stop offset="18%" stop-color="#346E24" stop-opacity="0.13"/>
+      <stop offset="50%" stop-color="#915C08" stop-opacity="0.10"/>
+      <stop offset="82%" stop-color="#346E24" stop-opacity="0.13"/>
+      <stop offset="100%" stop-color="#346E24" stop-opacity="0"/>
+    </linearGradient>
+    <!-- Soft outer reading gutter tints echoing golden sun & cottage shutters -->
+    <linearGradient id="oro-edge-ll" x1="0" y1="0" x2="1" y2="0">
+      <stop offset="0%" stop-color="#D9A22B" stop-opacity="0.055"/>
+      <stop offset="100%" stop-color="#D9A22B" stop-opacity="0"/>
+    </linearGradient>
+    <linearGradient id="oro-edge-lr" x1="1" y1="0" x2="0" y2="0">
+      <stop offset="0%" stop-color="#2A679E" stop-opacity="0.045"/>
+      <stop offset="100%" stop-color="#2A679E" stop-opacity="0"/>
+    </linearGradient>
+  </defs>
+  <!-- Ultra-soft outer reading gutter tints -->
+  <rect x="0" y="54" width="22" height="892" fill="url(#oro-edge-ll)"/>
+  <rect x="978" y="54" width="22" height="892" fill="url(#oro-edge-lr)"/>
+  <!-- Distortion-free 1px garden reading-column rails -->
+  <line x1="4" y1="22" x2="4" y2="978" stroke="url(#oro-rail-l)" stroke-width="1" vector-effect="non-scaling-stroke"/>
+  <line x1="10" y1="50" x2="10" y2="950" stroke="url(#oro-rail-inner-l)" stroke-width="0.75" stroke-dasharray="4 10" vector-effect="non-scaling-stroke"/>
+  <line x1="996" y1="22" x2="996" y2="978" stroke="url(#oro-rail-l)" stroke-width="1" vector-effect="non-scaling-stroke"/>
+  <line x1="990" y1="50" x2="990" y2="950" stroke="url(#oro-rail-inner-l)" stroke-width="0.75" stroke-dasharray="4 10" vector-effect="non-scaling-stroke"/>
+  <!-- Distortion-free terracotta-roof corner accent ticks -->
+  <g stroke="#B53B24" stroke-opacity="0.28" stroke-width="1.5" vector-effect="non-scaling-stroke">
+    <line x1="4" y1="42" x2="4" y2="58"/>
+    <line x1="996" y1="42" x2="996" y2="58"/>
+    <line x1="4" y1="942" x2="4" y2="958"/>
+    <line x1="996" y1="942" x2="996" y2="958"/>
+  </g>
+</svg>

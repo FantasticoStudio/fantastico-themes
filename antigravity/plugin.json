@@ -1,8 +1,8 @@
 {
   "name": "fantastico-themes",
   "displayName": "Fantastico Studio Themes",
-  "description": "Paired Dark and Light UI themes for Antigravity drawn from Fantastico Studio's indie games (Black Paradox, What Da Font, and Green Inferno), with official game palettes, custom syntax highlighting, custom Home wallpapers, and animated Chat backdrops.",
-  "version": "1.2.0",
+  "description": "Paired Dark and Light UI themes for Antigravity drawn from Fantastico Studio's indie games (Black Paradox, What Da Font, Green Inferno, and Odd Rock Out), with official game palettes, custom syntax highlighting, custom Home wallpapers, and animated Chat backdrops.",
+  "version": "1.3.0",
   "author": {
     "name": "Fantastico Studio",
     "url": "https://fantasticostudio.it"

@@ -39,7 +39,7 @@ Or copy the `antigravity/` folder manually into your global plugins directory:
 - **Windows:** `%USERPROFILE%\.gemini\config\plugins\fantastico-themes\`
 - **macOS / Linux:** `~/.gemini/config/plugins/fantastico-themes/`
 
-Then open **Settings > Appearance > Preset** (or the **Fantastico Studio Themes** card under **Customizations > Plugins**) and select **Black Paradox**, **What Da Font**, or **Green Inferno** (all available in Dark and Light modes).
+Then open **Settings > Appearance > Preset** (or the **Fantastico Studio Themes** card under **Customizations > Plugins**) and select **Black Paradox**, **What Da Font**, **Green Inferno**, or **Odd Rock Out** (all available in Dark and Light modes).
 
 ## What Da Font
 
@@ -63,6 +63,8 @@ The garden from *Odd Rock Out*: you are locked out, and the spare key is in a fa
 - **Click the bare backdrop** to spot one of the five hidden gnomes.
 
 Your messages are the kraft labels of Grandma's parcels; Claude's replies sit on the cottage's white wall by day and on the night sky by night.
+
+**Also available for Google Antigravity** (paired Dark and Light modes): official starry porch-light night and golden-afternoon cottage garden palettes with WCAG AA contrast, low-poly garden & pebble-heap Home wallpapers, and animated firefly & key-pebble Chat backdrops.
 
 ## Green Inferno
 

@@ -1,0 +1,62 @@
+{
+  "id": "odd-rock-out-light",
+  "label": "Odd Rock Out",
+  "mode": "light",
+  "seeds": {
+    "background": "#EDF1E6",
+    "foreground": "#1E2A1B",
+    "primary": "#2A679E",
+    "primaryForeground": "#FCFBF7",
+    "codeForeground": "#9E4422",
+    "sidebar": "#E1E8D8",
+    "card": "#FAF7EE",
+    "homeGlow": "#E7B53C34",
+    "border": "#3D4E3826",
+    "cardBorder": "#A6845538",
+    "link": "#225D91",
+    "success": "#346E24",
+    "warning": "#915C08",
+    "error": "#B53B24",
+    "sidebarStrong": "#D5DFC9",
+    "cardStrong": "#FFFDF8",
+    "borderStrong": "#3D4E3852",
+    "cardBorderStrong": "#9C734062"
+  },
+  "syntax": {
+    "comment": "#5B6954",
+    "punctuation": "#4A5845",
+    "property": "#1E607A",
+    "deleted": "#B53B24",
+    "inserted": "#346E24",
+    "tag": "#AE4223",
+    "constant": "#8C560C",
+    "number": "#985A0E",
+    "string": "#336B27",
+    "attrName": "#6B4A96",
+    "builtin": "#1B6672",
+    "operator": "#A64628",
+    "variable": "#1E2A1B",
+    "attrValue": "#336B27",
+    "keyword": "#9E345A",
+    "function": "#225D91",
+    "className": "#6B4A96",
+    "regex": "#8C560C"
+  },
+  "wallpapers": {
+    "home": {
+      "src": "assets/odd-rock-out-home-light.jpg",
+      "rendering": "auto",
+      "opacity": 0.94
+    },
+    "chat": {
+      "src": "assets/odd-rock-out-chat-light.svg",
+      "rendering": "auto",
+      "opacity": 0.9
+    },
+    "chatColumn": {
+      "src": "assets/odd-rock-out-chat-column-light.svg",
+      "rendering": "auto",
+      "opacity": 0.85
+    }
+  }
+}

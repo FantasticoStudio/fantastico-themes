@@ -1,0 +1,227 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1600 1000" preserveAspectRatio="xMidYMid slice">
+  <defs>
+    <!-- Golden afternoon sunlight bloom from upper right -->
+    <radialGradient id="oro-sun-l" cx="84%" cy="16%" r="50%">
+      <stop offset="0%" stop-color="#FFF6D6" stop-opacity="0.62"/>
+      <stop offset="40%" stop-color="#E7B53C" stop-opacity="0.11"/>
+      <stop offset="100%" stop-color="#EDF1E6" stop-opacity="0"/>
+    </radialGradient>
+    <!-- Soft cottage sky-blue zenith wash (upper left) -->
+    <radialGradient id="oro-sky-l" cx="18%" cy="14%" r="54%">
+      <stop offset="0%" stop-color="#4F8FD6" stop-opacity="0.11"/>
+      <stop offset="52%" stop-color="#93BFE6" stop-opacity="0.055"/>
+      <stop offset="100%" stop-color="#EDF1E6" stop-opacity="0"/>
+    </radialGradient>
+    <!-- Whisper-soft sunlit meadow & rolling hills grounding at bottom -->
+    <linearGradient id="oro-meadow-l" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="#7DBB55" stop-opacity="0"/>
+      <stop offset="34%" stop-color="#7DBB55" stop-opacity="0.065"/>
+      <stop offset="78%" stop-color="#4E8A35" stop-opacity="0.095"/>
+      <stop offset="100%" stop-color="#346E24" stop-opacity="0.13"/>
+    </linearGradient>
+    <!-- Horizontal cottage garden hairline fade -->
+    <linearGradient id="oro-rule-l" x1="0" y1="0" x2="1" y2="0">
+      <stop offset="0%" stop-color="#2A679E" stop-opacity="0"/>
+      <stop offset="22%" stop-color="#2A679E" stop-opacity="0.12"/>
+      <stop offset="50%" stop-color="#9E4422" stop-opacity="0.14"/>
+      <stop offset="78%" stop-color="#346E24" stop-opacity="0.12"/>
+      <stop offset="100%" stop-color="#346E24" stop-opacity="0"/>
+    </linearGradient>
+    <style>
+      @keyframes oro-cloud-a {
+        0%, 100% { transform: translateX(0px); }
+        50% { transform: translateX(26px); }
+      }
+      @keyframes oro-cloud-b {
+        0%, 100% { transform: translateX(0px); }
+        50% { transform: translateX(-22px); }
+      }
+      @keyframes oro-sun-breathe {
+        0%, 100% { opacity: 0.84; }
+        50% { opacity: 1; }
+      }
+      @keyframes oro-drone-bob {
+        0%, 100% { transform: translateY(0px); }
+        50% { transform: translateY(-9px); }
+      }
+      @keyframes oro-sway-l {
+        0%, 100% { transform: rotate(0deg); }
+        45% { transform: rotate(0.9deg); }
+        80% { transform: rotate(-0.7deg); }
+      }
+      @keyframes oro-pollen-a {
+        0%, 100% { transform: translate(0px, 0px); opacity: 0.24; }
+        50% { transform: translate(14px, -18px); opacity: 0.72; }
+      }
+      @keyframes oro-pollen-b {
+        0%, 100% { transform: translate(0px, 0px); opacity: 0.18; }
+        50% { transform: translate(-12px, -14px); opacity: 0.58; }
+      }
+      @keyframes oro-glint-l {
+        0%, 100% { transform: scale(0.75); opacity: 0.34; }
+        50% { transform: scale(1.15); opacity: 0.85; }
+      }
+      @keyframes oro-emblem-l {
+        0%, 100% { opacity: 0.74; }
+        50% { opacity: 1; }
+      }
+      .sun-glow { animation: oro-sun-breathe 10s ease-in-out infinite; }
+      .emblem-pulse { animation: oro-emblem-l 12s ease-in-out infinite; }
+      .cloud-a { animation: oro-cloud-a 38s ease-in-out infinite; }
+      .cloud-b { animation: oro-cloud-b 46s ease-in-out -14s infinite; }
+      .drone-bob { animation: oro-drone-bob 4.8s ease-in-out infinite; }
+      .tree-l { transform-box: fill-box; transform-origin: 50% 100%; animation: oro-sway-l 12s ease-in-out infinite; }
+      .tree-r { transform-box: fill-box; transform-origin: 50% 100%; animation: oro-sway-l 14s ease-in-out -4s infinite; }
+      .mote-a { animation: oro-pollen-a 20s ease-in-out infinite; }
+      .mote-b { animation: oro-pollen-b 25s ease-in-out -8s infinite; }
+      .mote-c { animation: oro-pollen-a 23s ease-in-out -14s infinite; }
+      .glint { transform-box: fill-box; transform-origin: 50% 50%; animation: oro-glint-l 3.8s ease-in-out infinite; }
+      @media (prefers-reduced-motion: reduce) {
+        .sun-glow, .emblem-pulse, .cloud-a, .cloud-b, .drone-bob, .tree-l, .tree-r, .mote-a, .mote-b, .mote-c, .glint {
+          animation: none;
+        }
+      }
+    </style>
+  </defs>
+
+  <!-- Sunlit golden-afternoon garden atmosphere -->
+  <rect width="1600" height="1000" fill="url(#oro-sky-l)"/>
+  <g class="sun-glow">
+    <rect width="1600" height="1000" fill="url(#oro-sun-l)"/>
+  </g>
+
+  <!-- Soft drifting low-poly faceted afternoon clouds -->
+  <g class="cloud-a" fill="#FFFFFF" fill-opacity="0.46">
+    <polygon points="118,144 156,112 228,108 268,128 298,146 266,162 146,162"/>
+    <polygon points="156,112 228,108 206,136 146,144" fill="#F2F6FB" fill-opacity="0.34"/>
+  </g>
+  <g class="cloud-b" fill="#FFFFFF" fill-opacity="0.40">
+    <polygon points="1090,118 1134,88 1196,86 1234,108 1252,126 1218,136 1112,136"/>
+  </g>
+
+  <!-- Subtle bobbing silhouette of Grandma's delivery drone with kraft parcel (upper-right margin) -->
+  <g class="drone-bob" opacity="0.22">
+    <rect x="1364" y="170" width="52" height="3" rx="1.5" fill="#3D4E38"/>
+    <ellipse cx="1360" cy="166" rx="16" ry="3" fill="#5B6954" fill-opacity="0.55"/>
+    <ellipse cx="1420" cy="166" rx="16" ry="3" fill="#5B6954" fill-opacity="0.55"/>
+    <path d="M1376 171 Q1376 164 1390 164 Q1404 164 1404 171 V176 Q1404 180 1390 180 Q1376 180 1376 176 Z" fill="#FFFFFF" stroke="#5B6954" stroke-width="1"/>
+    <circle cx="1390" cy="169" r="1.8" fill="#4E8A35"/>
+    <line x1="1385" y1="180" x2="1382" y2="194" stroke="#7A5A35" stroke-width="1.2"/>
+    <line x1="1395" y1="180" x2="1398" y2="194" stroke="#7A5A35" stroke-width="1.2"/>
+    <rect x="1377" y="193" width="26" height="20" rx="1.5" fill="#C9A274" stroke="#7A5A35" stroke-width="1"/>
+    <line x1="1390" y1="193" x2="1390" y2="213" stroke="#7A5A35" stroke-width="1"/>
+    <line x1="1377" y1="203" x2="1403" y2="203" stroke="#7A5A35" stroke-width="1"/>
+  </g>
+
+  <!-- Whisper-soft central Odd Rock Out faceted key-pebble & listening-wave watermark -->
+  <g class="emblem-pulse" fill="none">
+    <!-- Subtle concentric sound-wave arcs -->
+    <g stroke="#2A679E" stroke-opacity="0.08" stroke-width="1.3" stroke-linecap="round">
+      <path d="M622 426 A194 194 0 0 0 622 542"/>
+      <path d="M594 404 A226 226 0 0 0 594 564" stroke-opacity="0.05"/>
+      <path d="M978 426 A194 194 0 0 1 978 542"/>
+      <path d="M1006 404 A226 226 0 0 1 1006 564" stroke-opacity="0.05"/>
+    </g>
+    <!-- Ghosted low-poly faceted pebble polygon -->
+    <g stroke="#5B6954" stroke-opacity="0.085" stroke-width="1.4" stroke-linejoin="round">
+      <polygon points="692,482 722,406 802,374 888,402 914,478 886,554 798,582 716,552" fill="#FAF7EE" fill-opacity="0.28"/>
+      <polyline points="722,406 768,448 802,374" stroke-opacity="0.055"/>
+      <polyline points="888,402 842,448 914,478" stroke-opacity="0.055"/>
+      <polyline points="692,482 768,448 842,448 886,554" stroke-opacity="0.05"/>
+      <polyline points="716,552 768,518 842,518 886,554" stroke-opacity="0.05"/>
+    </g>
+    <!-- Delicate ghosted golden house key resting inside the pebble -->
+    <g stroke="#9E4422" stroke-opacity="0.095" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+      <polygon points="748,482 762,464 786,464 798,482 786,500 762,500"/>
+      <circle cx="773" cy="482" r="5" stroke-opacity="0.075"/>
+      <line x1="798" y1="482" x2="862" y2="482"/>
+      <line x1="840" y1="482" x2="840" y2="496"/>
+      <line x1="854" y1="482" x2="854" y2="500"/>
+    </g>
+    <!-- Faint horizontal garden hairline -->
+    <line x1="430" y1="686" x2="1170" y2="686" stroke="url(#oro-rule-l)" stroke-width="1" stroke-dasharray="4 10"/>
+  </g>
+
+  <!-- Quiet sunlit low-poly countryside horizon along the bottom edge -->
+  <rect x="0" y="740" width="1600" height="260" fill="url(#oro-meadow-l)"/>
+  <!-- Distant pale blue-gray mountains -->
+  <g fill="#8AA1BF" fill-opacity="0.16">
+    <polygon points="-40,860 190,746 430,860"/>
+    <polygon points="1040,860 1340,736 1640,860"/>
+  </g>
+  <!-- Distant village bell tower silhouette (left) -->
+  <g fill="#B4A48C" fill-opacity="0.22">
+    <rect x="282" y="792" width="10" height="36"/>
+    <polygon points="280,792 287,778 294,792" fill="#C96A45" fill-opacity="0.24"/>
+    <rect x="252" y="810" width="24" height="18"/>
+    <polygon points="250,810 264,801 278,810" fill="#C96A45" fill-opacity="0.24"/>
+    <rect x="298" y="814" width="26" height="14"/>
+    <polygon points="296,814 311,805 326,814" fill="#C96A45" fill-opacity="0.24"/>
+  </g>
+  <!-- Rolling green hillside silhouettes -->
+  <path d="M0 854 C240 822 520 842 820 834 C1120 826 1380 844 1600 828 V1000 H0 Z" fill="#8FBE69" fill-opacity="0.16"/>
+  <path d="M0 896 C320 874 680 892 1060 882 C1320 874 1480 886 1600 878 V1000 H0 Z" fill="#639643" fill-opacity="0.16"/>
+  <!-- Faint wooden garden fence rails -->
+  <g stroke="#9B6A3F" stroke-opacity="0.14" stroke-width="2">
+    <line x1="0" y1="884" x2="1600" y2="884"/>
+    <line x1="0" y1="898" x2="1600" y2="898"/>
+  </g>
+
+  <!-- Whisper-soft cottage silhouette with terracotta roof & blue shutters (far left) -->
+  <g opacity="0.26">
+    <rect x="78" y="838" width="152" height="72" fill="#F6EFE0" stroke="#B8AF9C" stroke-width="1"/>
+    <polygon points="66,840 242,840 222,792 86,792" fill="#D4663C"/>
+    <rect x="192" y="776" width="14" height="22" fill="#E4D9C4"/>
+    <rect x="92" y="856" width="34" height="22" fill="#2F6FA8"/>
+    <rect x="182" y="856" width="34" height="22" fill="#2F6FA8"/>
+    <rect x="144" y="864" width="22" height="44" fill="#9A6A3C"/>
+  </g>
+
+  <!-- Swaying sunlit low-poly trees on far edges -->
+  <g class="tree-l" opacity="0.22">
+    <rect x="34" y="830" width="12" height="84" fill="#7A5236"/>
+    <polygon points="40,730 78,756 84,804 54,838 14,832 -2,790 8,748" fill="#66A541"/>
+    <polygon points="40,730 78,756 44,782 8,748" fill="#7DBB55"/>
+  </g>
+  <g class="tree-r" opacity="0.22">
+    <rect x="1540" y="814" width="14" height="98" fill="#7A5236"/>
+    <polygon points="1546,698 1592,728 1600,784 1564,824 1516,818 1496,770 1510,722" fill="#66A541"/>
+    <polygon points="1546,698 1510,722 1542,756 1584,724" fill="#7DBB55"/>
+  </g>
+
+  <!-- Iconic pebble haystack silhouette + leaning rake + key glint (bottom-right) -->
+  <g>
+    <path d="M1316 958 A128 118 0 0 1 1564 958 Z" fill="#988C7E" fill-opacity="0.16"/>
+    <g fill="#B4B1AA" fill-opacity="0.26" stroke="#737D8A" stroke-opacity="0.12" stroke-width="0.8">
+      <ellipse cx="1376" cy="934" rx="14" ry="8" transform="rotate(-14 1376 934)"/>
+      <ellipse cx="1418" cy="892" rx="13" ry="8" transform="rotate(12 1418 892)"/>
+      <ellipse cx="1456" cy="918" rx="15" ry="9" transform="rotate(-8 1456 918)"/>
+      <ellipse cx="1496" cy="884" rx="13" ry="8" transform="rotate(18 1496 884)"/>
+      <ellipse cx="1522" cy="932" rx="14" ry="8" transform="rotate(-12 1522 932)"/>
+      <ellipse cx="1434" cy="856" rx="12" ry="7" transform="rotate(8 1434 856)"/>
+      <ellipse cx="1342" cy="954" rx="12" ry="7"/>
+      <ellipse cx="1290" cy="962" rx="10" ry="6"/>
+    </g>
+    <line x1="1478" y1="816" x2="1522" y2="964" stroke="#9B5F2B" stroke-opacity="0.26" stroke-width="4" stroke-linecap="round"/>
+    <line x1="1498" y1="964" x2="1548" y2="964" stroke="#61656C" stroke-opacity="0.26" stroke-width="4" stroke-linecap="round"/>
+    <!-- Subtle sunlit key glint -->
+    <path class="glint" d="M1414 886 L1417 895 L1426 898 L1417 901 L1414 910 L1411 901 L1402 898 L1411 895 Z" fill="#D9A22B"/>
+  </g>
+
+  <!-- Subtle resting pebbles on left lawn margin -->
+  <g fill="#988C7E" fill-opacity="0.18">
+    <ellipse cx="118" cy="956" rx="11" ry="6" transform="rotate(-10 118 956)"/>
+    <ellipse cx="152" cy="968" rx="9" ry="5" transform="rotate(15 152 968)"/>
+    <ellipse cx="228" cy="952" rx="12" ry="6.5" transform="rotate(-6 228 952)"/>
+  </g>
+
+  <!-- Floating sunlit garden pollen motes in outer margins -->
+  <g fill="#D9A22B" fill-opacity="0.34">
+    <circle class="mote-a" cx="176" cy="482" r="2.0"/>
+    <circle class="mote-b" cx="272" cy="614" r="1.7"/>
+    <circle class="mote-c" cx="124" cy="342" r="1.6"/>
+    <circle class="mote-b" cx="1442" cy="496" r="2.0"/>
+    <circle class="mote-a" cx="1338" cy="624" r="1.7"/>
+    <circle class="mote-c" cx="1494" cy="364" r="1.6"/>
+  </g>
+</svg>
