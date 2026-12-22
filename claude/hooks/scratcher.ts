@@ -167,7 +167,7 @@ export const scratcher: Theme = {
   title: 'Scratcher Simulator',
   look: scratcherLook,
   scene: barScene,
-  alt: 'An Italian bar: bottles on the shelf, a scratch card pinned to the wall, and the green scratch-card machine through the bead curtain',
+  alt: "An Italian bar: bottles on the shelf, a scratch card pinned to the wall, and the green scratch-card machine through the bead curtain, and claude_2's usage on an LED board where its runs left a reading",
   clickLimit: CHARMS.length,
   clickDone: 'Five lucky charms. Now scratch with the coin.',
   problems: palette.problems,

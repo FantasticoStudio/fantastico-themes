@@ -5,8 +5,10 @@
 // bar, the evidence counter and the clips. Nothing graphic: the game's horror
 // stays in the game.
 
-import type { SessionProgress } from '../types'
+import type { Claude2Gauge, SessionProgress } from '../types'
 import { r } from './glyphs'
+import { claude2Gauge, pixelMeasure, pixelWrite } from './quota-gauge'
+import type { GaugeLook } from './quota-gauge'
 import { H, W, bitmap, fitRules, pixelText, seeded } from './scene-kit'
 
 /** Points of interest in a case, as in the game's counter. */
@@ -49,6 +51,9 @@ const CSS = [
   '@keyframes pop{0%{transform:scale(0)}70%{transform:scale(1.2)}100%{transform:scale(1)}}',
   '.pop{transform-box:fill-box;transform-origin:50% 50%;animation:pop .5s ease-out 1 both}',
   '@keyframes slide{0%{transform:translate(40px,0);opacity:0}100%{transform:translate(0,0);opacity:1}}.slide{animation:slide .6s ease-out 1 both}',
+  // claude_2's lines in the viewfinder: pale bars, amber from half, red from 80%; a spent window's frame blinks.
+  '.qdim{opacity:.7}.qf{fill:none;stroke:#e8e4d8;stroke-width:2}.qo{fill:#e8e4d8;opacity:.14}.qam{fill:#e0b040}',
+  '.qa{fill:none;stroke:#c4302b;stroke-width:2.5}@keyframes qb{0%{opacity:1}50%{opacity:.25}}.qblink{animation:qb 1s step-end infinite}',
 ].join('') + fitRules()
 
 // ---------------------------------------------------------------- the jungle
@@ -248,6 +253,42 @@ function zoomBar(): string {
   )
 }
 
+// claude_2's limits as lines of the viewfinder, top left, where a camcorder
+// shows its counters: the same pale pixel letters as REC and the evidence.
+const OSD_GAUGE: GaugeLook = {
+  x: 334,
+  y: 94,
+  right: 598,
+  barX: 374,
+  barW: 140,
+  barH: 18,
+  titleSize: 2,
+  nameSize: 2,
+  smallSize: 1.4,
+  readAtDy: 2,
+  firstRowDy: 26,
+  rowGap: 42,
+  nameDy: 2,
+  resetDy: 24,
+  write: pixelWrite,
+  measure: pixelMeasure,
+  classes: {
+    title: 'ui',
+    readAt: 'ui qdim',
+    name: 'ui',
+    reset: 'ui qdim',
+    frame: 'qf',
+    alarm: 'qa qblink',
+    off: 'qo',
+    bars: ['ui', 'qam', 'red'],
+    shares: ['ui', 'qam', 'red'],
+  },
+}
+
+function quotaOsd(gauge: Claude2Gauge): string {
+  return claude2Gauge(gauge, OSD_GAUGE)
+}
+
 function evidenceCounter(found: number): string {
   const count = String(found).padStart(2, '0')
 
@@ -334,7 +375,8 @@ export function jungleScene(progress: SessionProgress): string {
   const viewfinder =
     `<g class="T">${zoomBar()}</g>` +
     markers +
-    `<g class="LT">${left}</g><g class="LB">${evidenceCounter(found)}</g>` +
+    `<g class="LT">${left}${progress.claude2 === undefined || progress.claude2 === null ? '' : quotaOsd(progress.claude2)}</g>` +
+    `<g class="LB">${evidenceCounter(found)}</g>` +
     `<g class="RT">${recBattery()}${right}</g>` +
     `<g class="RB">${clips(progress.turnsDone, !inTurn && progress.turnsDone > 0)}</g>`
 

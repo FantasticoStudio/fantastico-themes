@@ -43,6 +43,11 @@ const GLYPHS: Readonly<Record<string, string>> = {
   '8': 'M5 6.4A3.4 3.2 0 1 1 5 0A3.4 3.2 0 1 1 5 6.4A4 3.8 0 1 0 5 14A4 3.8 0 1 0 5 6.4',
   '9': 'M2.2 13.4L7.8 6.2M8.8 4.2A3.8 4.2 0 1 0 1.2 4.2A3.8 4.2 0 1 0 8.8 4.2',
   '?': 'M1.4 3.6C1.4 -0.8 8.8 -0.8 8.8 3.6C8.8 6.2 5 6.6 5 9.6M5 12.8V13.4',
+  // For claude_2's gauge: times, dates and shares. A dot is a stroke short enough for its round cap.
+  ':': 'M5 3.6V4.4M5 10.6V11.4',
+  '/': 'M8.5 0L1.5 14',
+  '%': 'M8.6 0.6L1.4 13.4M2.6 0.6A1.8 2.4 0 1 0 2.6 5.4A1.8 2.4 0 1 0 2.6 0.6M7.4 8.6A1.8 2.4 0 1 0 7.4 13.4A1.8 2.4 0 1 0 7.4 8.6',
+  '<': 'M9 1.5L1 7L9 12.5',
 }
 
 /** Rounds a coordinate to one decimal, to keep the markup short. */
@@ -69,6 +74,24 @@ export function rowWidth(count: number, height: number, tracking: number): numbe
   }
 
   return advanceOf(height, tracking) * (count - 1) + (GLYPH_WIDTH * height) / GLYPH_HEIGHT
+}
+
+/** The width `letters` draws a text at: a space moves the pen less than a letter. */
+export function textWidth(text: string, height: number, tracking = 0.35): number {
+  const advance = advanceOf(height, tracking)
+  let pen = 0
+  let end = 0
+
+  for (const character of text) {
+    if (character === ' ') {
+      pen += advance * 0.6
+      continue
+    }
+    end = pen + (GLYPH_WIDTH * height) / GLYPH_HEIGHT
+    pen += advance
+  }
+
+  return end
 }
 
 /**

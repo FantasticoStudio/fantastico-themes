@@ -152,7 +152,7 @@ export const greenInferno: Theme = {
   title: 'Green Inferno',
   look: greenInfernoLook,
   scene: jungleScene,
-  alt: 'Camcorder footage of a jungle clearing: a river, a crate and a jerry can left behind, the viewfinder and an evidence counter',
+  alt: "Camcorder footage of a jungle clearing: a river, a crate and a jerry can left behind, the viewfinder and an evidence counter, and claude_2's usage in the viewfinder where its runs left a reading",
   clickLimit: HIDDEN,
   clickDone: 'Every hidden clue found.',
   problems: palette.problems,

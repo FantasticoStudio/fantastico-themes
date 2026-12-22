@@ -3,8 +3,10 @@
 // facet and a dark underside. By day a golden afternoon; by night stars, the
 // porch light, fireflies and a pair of eyes in the bush.
 
-import type { SessionProgress } from '../types'
+import type { Claude2Gauge, SessionProgress } from '../types'
 import { letters, r, rowWidth } from './glyphs'
+import { claude2Gauge, strokeMeasure, strokeWrite } from './quota-gauge'
+import type { GaugeLook } from './quota-gauge'
 import { H, W, fitRules, seeded } from './scene-kit'
 
 /** Gnomes hidden in the garden, one shown per click. */
@@ -193,6 +195,12 @@ const CSS = [
   '.drop{animation:drop .8s cubic-bezier(.3,.7,.4,1) 1 both}',
   '@keyframes pop{0%{transform:scale(0)}70%{transform:scale(1.15)}100%{transform:scale(1)}}',
   '.pop{transform-box:fill-box;transform-origin:50% 100%;animation:pop .6s ease-out 1 both}',
+  // claude_2's chalkboard: white chalk, yellow from half, red from 80%; a spent window's frame blinks.
+  '.qdim{opacity:.72}.qf{fill:none;stroke:#f2f0e8;stroke-width:1.3;opacity:.9}.qo{fill:#f2f0e8;opacity:.12}',
+  '.qc0{fill:#f2f0e8;opacity:.9}.qc1{fill:#f2d66b}.qc2{fill:#f28a7a}',
+  '.qy{fill:none;stroke:#f2d66b;stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round}',
+  '.qr{fill:none;stroke:#f28a7a;stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round}',
+  '.qa{fill:none;stroke:#f28a7a;stroke-width:2}@keyframes qb{0%{opacity:1}50%{opacity:.25}}.qblink{animation:qb 1s step-end infinite}',
 ].join('') + fitRules()
 
 // ---------------------------------------------------------------- shapes
@@ -633,6 +641,53 @@ function bench(turnsDone: number, calls: number, fresh: boolean): string {
   return s
 }
 
+// claude_2's limits, chalked on a board staked in front of the fence, above
+// Grandpa's bench and clear of the pebble piles.
+const BOARD = { x: 1160, y: 498, w: 230, h: 122 }
+
+const BOARD_GAUGE: GaugeLook = {
+  x: BOARD.x + 16,
+  y: BOARD.y + 14,
+  right: BOARD.x + BOARD.w - 16,
+  barX: BOARD.x + 46,
+  barW: 112,
+  barH: 13,
+  titleSize: 10,
+  nameSize: 9,
+  smallSize: 6.5,
+  readAtDy: 3,
+  firstRowDy: 20,
+  rowGap: 33,
+  nameDy: 2,
+  resetDy: 17,
+  write: strokeWrite(0.3),
+  measure: strokeMeasure(0.3),
+  classes: {
+    title: 'chalk',
+    readAt: 'chalk qdim',
+    name: 'chalk',
+    reset: 'chalk qdim',
+    frame: 'qf',
+    alarm: 'qa qblink',
+    off: 'qo',
+    bars: ['qc0', 'qc1', 'qc2'],
+    shares: ['chalk', 'qy', 'qr'],
+  },
+}
+
+/** The chalkboard, on two stakes the bench stands in front of. */
+function quotaBoard(gauge: Claude2Gauge): string {
+  const { x, y, w, h } = BOARD
+
+  return (
+    `<rect class="woodd" x="${x + 20}" y="${y + h - 20}" width="7" height="${700 - (y + h - 20)}"/>` +
+    `<rect class="woodd" x="${x + w - 27}" y="${y + h - 20}" width="7" height="${700 - (y + h - 20)}"/>` +
+    `<rect class="woodd" x="${x}" y="${y}" width="${w}" height="${h}" rx="3"/>` +
+    `<rect class="slate" x="${x + 6}" y="${y + 6}" width="${w - 12}" height="${h - 12}" rx="2"/>` +
+    claude2Gauge(gauge, BOARD_GAUGE)
+  )
+}
+
 function gnome(x: number, y: number): string {
   return (
     `<g transform="translate(${x} ${y})">` +
@@ -721,6 +776,7 @@ export function gardenScene(progress: SessionProgress): string {
     kite() +
     bush(1428, 650, 30, 13) +
     '<g class="night"><circle class="eye" cx="1420" cy="646" r="2"/><circle class="eye" cx="1430" cy="646" r="2"/></g>' +
+    (progress.claude2 === undefined || progress.claude2 === null ? '' : quotaBoard(progress.claude2)) +
     bench(progress.turnsDone, progress.calls, !inTurn && progress.turnsDone > 0) +
     heap() +
     checkedPile(Math.min(progress.calls, PILE_SIZE), inTurn && progress.calls <= PILE_SIZE) +

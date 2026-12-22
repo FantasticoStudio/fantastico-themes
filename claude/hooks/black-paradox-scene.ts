@@ -4,8 +4,10 @@
 // game's HUD: the health bar, the score in lime with the red bounty coin, the
 // seven lieutenants to catch and the chips equipped in the garage.
 
-import type { SessionProgress } from '../types'
+import type { Claude2Gauge, SessionProgress } from '../types'
 import { facetBall } from './odd-rock-out-scene'
+import { claude2Gauge, pixelMeasure, pixelWrite } from './quota-gauge'
+import type { GaugeLook } from './quota-gauge'
 import { H, W, bitmap, fitRules, pixelText, seeded, sprite } from './scene-kit'
 
 /** Ships in a wave: one goes down for each tool call, and a new wave flies in when it is cleared. */
@@ -131,6 +133,9 @@ const CSS = [
   '@keyframes tw{0%,100%{opacity:1}50%{opacity:.35}}.tw{animation:tw 4s ease-in-out infinite}.tw2{animation-duration:6s;animation-delay:-2s}',
   '@keyframes pop{0%{transform:scale(0)}70%{transform:scale(1.2)}100%{transform:scale(1)}}',
   '.pop{transform-box:fill-box;transform-origin:50% 50%;animation:pop .5s ease-out 1 both}',
+  // claude_2's gauge: lime, then yellow from half the window, red from 80%; a spent window blinks.
+  '.q0{fill:#b8ff3a}.q1{fill:#ffcf3a}.q2{fill:#ff3d5e}.qoff{fill:#123a70;opacity:.8}.qtext{fill:#c7c3e8}',
+  '.qalarm{fill:none;stroke:#ff3d5e;stroke-width:2.5}@keyframes qb{0%{opacity:1}50%{opacity:.25}}.qblink{animation:qb 1s step-end infinite}',
 ].join('') + fitRules()
 
 // ---------------------------------------------------------------- space
@@ -250,6 +255,46 @@ function healthHud(firing: boolean): string {
   )
 }
 
+// ---------------------------------------------------------------- claude_2
+
+// The gauge sits under the HUD's HELIX and LASER, in the same column and the
+// same pixel letters: the bars in the HUD's yellow frame, lime under half, yellow
+// from half, red from 80%.
+const HUD_GAUGE: GaugeLook = {
+  x: 330,
+  y: 160,
+  right: 550,
+  barX: 362,
+  barW: 130,
+  barH: 17,
+  titleSize: 1.6,
+  nameSize: 1.8,
+  smallSize: 1.3,
+  readAtDy: 1.6,
+  firstRowDy: 20,
+  rowGap: 38,
+  nameDy: 3,
+  resetDy: 23,
+  write: pixelWrite,
+  measure: pixelMeasure,
+  classes: {
+    title: 'lime',
+    readAt: 'qtext',
+    name: 'lime',
+    reset: 'qtext',
+    frame: 'frame',
+    alarm: 'qalarm qblink',
+    off: 'qoff',
+    bars: ['q0', 'q1', 'q2'],
+    shares: ['q0', 'q1', 'q2'],
+  },
+}
+
+/** claude_2's limits as its last run read them: the 5-hour and the weekly window. */
+export function claude2Hud(gauge: Claude2Gauge): string {
+  return claude2Gauge(gauge, HUD_GAUGE)
+}
+
 function score(points: number): string {
   const digits = String(Math.min(points, 99999999))
   const px = 4
@@ -348,8 +393,9 @@ export function spaceScene(progress: SessionProgress): string {
     facetBall(1180, 210, 30, 26, 801, ASTEROID, 0, false) + facetBall(600, 120, 18, 16, 802, ASTEROID, 0, false) +
     streaks()
 
+  const quota = progress.claude2 === undefined || progress.claude2 === null ? '' : claude2Hud(progress.claude2)
   const left =
-    `<g class="LT">${healthHud(firing)}</g>` +
+    `<g class="LT">${healthHud(firing)}${quota}</g>` +
     '<g class="LB">' +
     facetBall(420, 690, 36, 30, 803, ASTEROID) +
     `<g class="bob"><g class="thrust">${sprite(FLAME, FLAME_COLORS, 309, 419, 3.5)}</g>${sprite(CAR, CAR_COLORS, 330, 384, 3.5)}${firing ? carFire() : ''}</g>` +

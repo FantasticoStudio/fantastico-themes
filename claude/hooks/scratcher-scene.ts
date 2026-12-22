@@ -5,8 +5,10 @@
 // bar is lit; by night it is dim and the machine glows. No barista and no real
 // brands: the bar's poster is a plain Bar Sport sign.
 
-import type { SessionProgress } from '../types'
+import type { Claude2Gauge, SessionProgress } from '../types'
 import { letters, rowWidth } from './glyphs'
+import { claude2Gauge, pixelMeasure, pixelWrite } from './quota-gauge'
+import type { GaugeLook } from './quota-gauge'
 import { H, W, fitRules, pixelText, seeded, sprite } from './scene-kit'
 
 /** Cells on a ticket: one scratched for each tool call in a turn. */
@@ -143,6 +145,11 @@ const CSS = [
   '@keyframes print{0%{transform:translate(0,-14px);opacity:0}100%{transform:translate(0,0);opacity:1}}.print{animation:print .6s ease-out 1 both}',
   '@keyframes pop{0%{transform:scale(0)}70%{transform:scale(1.2)}100%{transform:scale(1)}}',
   '.pop{transform-box:fill-box;transform-origin:50% 50%;animation:pop .5s ease-out 1 both}',
+  // claude_2's LED board: green, amber from half, red from 80%; a spent window's frame blinks.
+  '.qbox{fill:#2a1d14}.qface{fill:#0d110c}.qscrew{fill:#8a7a62}',
+  '.qled{fill:#7dff8a}.qamber{fill:#ffb23a}.qred{fill:#ff4a3a}.qdim{opacity:.65}',
+  '.qf{fill:none;stroke:#7dff8a;stroke-width:1.5;opacity:.8}.qo{fill:#7dff8a;opacity:.12}',
+  '.qa{fill:none;stroke:#ff4a3a;stroke-width:2}@keyframes qb{0%{opacity:1}50%{opacity:.25}}.qblink{animation:qb 1s step-end infinite}',
 ].join('') + fitRules()
 
 // ---------------------------------------------------------------- the bar
@@ -457,6 +464,52 @@ function machine(turnsDone: number, fresh: boolean): string {
   return s
 }
 
+// claude_2's limits on an LED board over the doorway to the back room, between
+// the shelf of bottles and the door frame, lit in the machine's green.
+const LED = { x: 1212, y: 166, w: 296, h: 116 }
+
+const LED_GAUGE: GaugeLook = {
+  x: LED.x + 20,
+  y: LED.y + 18,
+  right: LED.x + LED.w - 20,
+  barX: LED.x + 50,
+  barW: 140,
+  barH: 15,
+  titleSize: 1.5,
+  nameSize: 1.6,
+  smallSize: 1.1,
+  readAtDy: 2,
+  firstRowDy: 20,
+  rowGap: 33,
+  nameDy: 2.5,
+  resetDy: 19,
+  write: pixelWrite,
+  measure: pixelMeasure,
+  classes: {
+    title: 'qamber',
+    readAt: 'qled qdim',
+    name: 'qled',
+    reset: 'qled qdim',
+    frame: 'qf',
+    alarm: 'qa qblink',
+    off: 'qo',
+    bars: ['qled', 'qamber', 'qred'],
+    shares: ['qled', 'qamber', 'qred'],
+  },
+}
+
+function quotaBoard(gauge: Claude2Gauge): string {
+  const { x, y, w, h } = LED
+
+  return (
+    `<rect class="qbox" x="${x}" y="${y}" width="${w}" height="${h}" rx="4"/>` +
+    `<rect class="qface" x="${x + 6}" y="${y + 6}" width="${w - 12}" height="${h - 12}" rx="2"/>` +
+    `<circle class="qscrew" cx="${x + 3.5}" cy="${y + 3.5}" r="1.6"/><circle class="qscrew" cx="${x + w - 3.5}" cy="${y + 3.5}" r="1.6"/>` +
+    `<circle class="qscrew" cx="${x + 3.5}" cy="${y + h - 3.5}" r="1.6"/><circle class="qscrew" cx="${x + w - 3.5}" cy="${y + h - 3.5}" r="1.6"/>` +
+    claude2Gauge(gauge, LED_GAUGE)
+  )
+}
+
 function doorway(): string {
   let s = '<rect class="frame" x="1212" y="290" width="296" height="540"/><rect class="room" x="1226" y="302" width="268" height="528"/>'
   s += '<path class="carpet" d="M1226 760H1494V830H1226Z"/>'
@@ -497,7 +550,8 @@ export function barScene(progress: SessionProgress): string {
 
   const base = wall() + bottles() + barSport() + calendar()
   const left = `<g class="LB">${payphone()}${charms(charmsShown, !inTurn && charmsShown > 0)}${ticket(progress.turnsDone, scratched, inTurn)}</g>`
-  const right = `<g class="RB">${doorway()}${machine(progress.turnsDone, !inTurn && progress.turnsDone > 0)}${curtain()}</g>`
+  const board = progress.claude2 === undefined || progress.claude2 === null ? '' : quotaBoard(progress.claude2)
+  const right = `<g class="RB">${board}${doorway()}${machine(progress.turnsDone, !inTurn && progress.turnsDone > 0)}${curtain()}</g>`
 
   return (
     `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${W} ${H}" preserveAspectRatio="xMidYMid slice">` +

@@ -7,7 +7,10 @@
 import { atom, read, update } from 'claude-code'
 import type { EngineInterface, Register, ThemeResult } from 'claude-code'
 
+import type { Claude2Gauge } from '../types'
 import { blackParadox } from './black-paradox'
+import { QUOTA_POLL_MS, gaugeOf, latestReading } from './claude2-quota'
+import type { LogMemo } from './claude2-quota'
 import { glyphFor } from './glyphs'
 import { greenInferno } from './green-inferno'
 import { oddRockOut } from './odd-rock-out'
@@ -38,6 +41,53 @@ const turnsDone = atom({ plugin: 'fantastico-themes', key: 'turnsDone' } as cons
 const clicks = atom({ plugin: 'fantastico-themes', key: 'clicks' } as const, 0, { shape: 'clicks-1' })
 const turnCount = atom({ plugin: 'fantastico-themes', key: 'turnCount' } as const, 0, { shape: 'turn-count-1' })
 const busy = atom({ plugin: 'fantastico-themes', key: 'busy' } as const, false, { shape: 'busy-1' })
+const claude2 = atom({ plugin: 'fantastico-themes', key: 'claude2' } as const, null as Claude2Gauge | null, { shape: 'claude2-1' })
+
+/** Where claude2-run.ps1 logs claude_2's runs, once the session knows the home folder. */
+let runsDir: { dir: string; sep: string } | undefined
+const logMemo = new Map<string, LogMemo>()
+let isPolling = false
+
+/**
+ * Reads claude_2's newest limits from its run logs and keeps what the scenes
+ * draw of them. It writes only when the drawing would change: each write
+ * redraws the backdrop, which starts its animations again.
+ */
+export async function pollQuota($: EngineInterface): Promise<void> {
+  if (runsDir === undefined || isPolling) {
+    return
+  }
+  isPolling = true
+  try {
+    const now = await $.clock.now()
+    // No folder, or one that can't be read: nothing to draw.
+    const reading = await latestReading($, runsDir.dir, runsDir.sep, logMemo, now).catch(() => null)
+    const gauge = reading === null ? null : gaugeOf(reading, now)
+
+    if (JSON.stringify(await read($, claude2)) !== JSON.stringify(gauge)) {
+      await update($, claude2, () => gauge)
+    }
+  } finally {
+    isPolling = false
+  }
+}
+
+/** Finds the runs folder and starts looking at it; a session with no home folder draws no gauge. */
+async function watchQuota($: EngineInterface): Promise<void> {
+  const profile = await $.env.get('USERPROFILE')
+  const home = profile ?? (await $.env.get('HOME'))
+
+  if (home === undefined || home === '') {
+    return
+  }
+  const sep = profile === undefined ? '/' : '\\'
+  runsDir = { dir: [home, '.claude', 'claude2-runs'].join(sep), sep }
+  logMemo.clear()
+  await pollQuota($).catch(() => undefined)
+  $.clock.every(QUOTA_POLL_MS, () => {
+    void pollQuota($).catch(() => undefined)
+  })
+}
 
 /** The letter a tool call sets: the first letter of the tool's own name. */
 export function letterOf(tool: string): string {
@@ -159,6 +209,8 @@ export const register: Register = on => {
         $.ui.log(`fantastico-themes: ${theme.title} is set but not drawn here: ${set.reason}`)
       }
     }
+    // claude_2's limits never stop the theme.
+    await watchQuota($).catch(() => undefined)
 
     return next(e)
   })
@@ -265,6 +317,7 @@ export const register: Register = on => {
       clicks: await read($, clicks),
       turnCount: await read($, turnCount),
       busy: await read($, busy),
+      claude2: await read($, claude2),
     })
 
     return <Svg source={source} alt={theme.alt} isInteractive />

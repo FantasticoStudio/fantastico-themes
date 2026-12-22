@@ -30,6 +30,11 @@ const FULL: SessionProgress = {
   clicks: Math.max(FLOOR_SORTS, GNOMES),
   turnCount: 9999,
   busy: true,
+  claude2: {
+    fiveHour: { used: 1, resets: '23:59', isBlocked: true },
+    sevenDay: { used: 0.004, resets: 'WED 23:59', isBlocked: false },
+    readAt: '28/12',
+  },
 }
 
 test('every scene, empty or full, stays under the size limit and pure vector', async () => {

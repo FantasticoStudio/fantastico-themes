@@ -5,9 +5,11 @@
 
 import type { ThemeColors, ThemeMessageRule, ThemeSetArgs, ThemeSound, ThemeStyle } from 'claude-code'
 
-import type { SessionProgress } from '../types'
+import type { Claude2Gauge, SessionProgress } from '../types'
 import { letters, r, rowWidth } from './glyphs'
 import { makeColors } from './make-colors.js'
+import { claude2Gauge, strokeMeasure, strokeWrite } from './quota-gauge'
+import type { GaugeLook } from './quota-gauge'
 import { H, W, fitRules, seeded } from './scene-kit'
 import type { Theme } from './scene-kit'
 
@@ -25,6 +27,8 @@ export type PrintShop = {
   posters: readonly string[]
   xp: number
   tidied: number
+  /** claude_2's limits, printed on a proof under the lamp; absent or null, no proof. */
+  claude2?: Claude2Gauge | null
 }
 
 // ---------------------------------------------------------------- colors
@@ -248,6 +252,11 @@ const CSS = [
   '.drop{animation:drop .7s cubic-bezier(.2,.8,.3,1) 1 both}',
   '@keyframes unroll{0%{transform:scale(1,0)}100%{transform:scale(1,1)}}',
   '.fresh{transform-box:fill-box;transform-origin:50% 0;animation:unroll 1s ease-out 1 both}',
+  // claude_2's proof: bars inked in black, ochre from half, red from 80%; a spent window's frame blinks red.
+  '.qf{fill:none;stroke:#2b231a;stroke-width:1.4}.qo{fill:#cdbb93;opacity:.5}.qm{fill:#c27a1c}',
+  '.qmt{fill:none;stroke:#c27a1c;stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round}',
+  '.qa{fill:none;stroke:#a8322f;stroke-width:2.2}@keyframes qb{0%{opacity:1}50%{opacity:.25}}.qblink{animation:qb 1s step-end infinite}',
+  '@media (prefers-color-scheme:dark){.qf{stroke:#1d1711}.qo{fill:#a89474}.qm{fill:#9a6420}.qmt{stroke:#9a6420}.qa{stroke:#8e2a27}}',
 ].join('') + fitRules()
 
 function bricks(id: string, cx: number, cy: number, w: number, h: number, seed: number): { def: string; body: string } {
@@ -450,6 +459,51 @@ function wallPoster(): string {
   return s
 }
 
+// claude_2's limits, set in the shop's stroke letters on a proof pinned under
+// the lamp, between the bricks and the wainscot.
+const PROOF = { x: 1176, y: 496, w: 260, h: 150 }
+
+const PROOF_GAUGE: GaugeLook = {
+  x: PROOF.x + 16,
+  y: PROOF.y + 18,
+  right: PROOF.x + PROOF.w - 16,
+  barX: PROOF.x + 50,
+  barW: 128,
+  barH: 16,
+  titleSize: 13,
+  nameSize: 11,
+  smallSize: 8,
+  readAtDy: 4,
+  firstRowDy: 36,
+  rowGap: 44,
+  nameDy: 2.5,
+  resetDy: 22,
+  write: strokeWrite(0.3),
+  measure: strokeMeasure(0.3),
+  classes: {
+    title: 'red',
+    readAt: 'ink',
+    name: 'ink',
+    reset: 'ink',
+    frame: 'qf',
+    alarm: 'qa qblink',
+    off: 'qo',
+    bars: ['inkf', 'qm', 'redf'],
+    shares: ['ink', 'qmt', 'red'],
+  },
+}
+
+function quotaProof(gauge: Claude2Gauge): string {
+  const { x, y, w, h } = PROOF
+
+  return (
+    `<rect class="paper" x="${x}" y="${y}" width="${w}" height="${h}" rx="1.5"/><rect class="edge" x="${x + 4}" y="${y + 4}" width="${w - 8}" height="${h - 8}"/>` +
+    `<circle class="redf" cx="${x + w / 2}" cy="${y + 7}" r="3.5"/>` +
+    `<rect class="redf" x="${x + 14}" y="${y + 40}" width="${w - 28}" height="1.6"/>` +
+    claude2Gauge(gauge, PROOF_GAUGE)
+  )
+}
+
 const LAMP =
   '<circle class="glow" cx="1540" cy="540" r="200" fill="url(#lg)"/>' +
   '<path class="handle" d="M1600 466H1544V482H1536V472H1590V466Z"/>' +
@@ -509,6 +563,7 @@ export function printShopScene(shop: PrintShop): string {
     posters.map((word, i) => poster(word, SLOTS[i] ?? SLOTS[0] ?? 1225, ['', 'd1', 'd2', 'd3'][i] ?? '', stick.length === 0 && i === posters.length - 1)).join('') +
     wallPoster() +
     xpBadge(shop.xp) +
+    (shop.claude2 === undefined || shop.claude2 === null ? '' : quotaProof(shop.claude2)) +
     ivy(1572, 120, 23, 'd3') +
     '</g>'
 
@@ -540,9 +595,10 @@ export const whatDaFont: Theme = {
       posters: progress.prints,
       xp: progress.calls * 10 + progress.turnsDone * 25 + tidied,
       tidied,
+      claude2: progress.claude2,
     })
   },
-  alt: 'The print shop of What Da Font: a type case with a composing stick, posters on a line, a lamp and an arched window',
+  alt: "The print shop of What Da Font: a type case with a composing stick, posters on a line, a lamp and an arched window, and claude_2's usage on a proof under the lamp where its runs left a reading",
   clickLimit: FLOOR_SORTS,
   clickDone: 'The floor is tidy. Good type, good days.',
   problems: colorProblems,

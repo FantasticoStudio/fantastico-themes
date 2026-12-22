@@ -17,6 +17,30 @@ export type SessionProgress = {
   turnCount: number
   /** Whether the main loop's turn is running, from its start (before any tool call) to its end. */
   busy: boolean
+  /** claude_2's usage limits, where its runs left a reading; absent or null, nothing to draw. */
+  claude2?: Claude2Gauge | null
+}
+
+/** One window of claude_2's usage limit, ready to draw. */
+export type QuotaGauge = {
+  /** Share of the window used, 0 to 1; 0 once the window has reset since the reading. */
+  used: number
+  /** When the window resets, in the pixel font's words ("19:00", "FRI 09:00"); empty once it has reset. */
+  resets: string
+  /** The limit refuses work: the window is spent, or its status says so. */
+  isBlocked: boolean
+}
+
+/**
+ * claude_2's limits as its last run read them: the 5-hour and the weekly
+ * window, from the rate_limit_event lines that claude2-run.ps1 logs in
+ * %USERPROFILE%\.claude\claude2-runs.
+ */
+export type Claude2Gauge = {
+  fiveHour: QuotaGauge | null
+  sevenDay: QuotaGauge | null
+  /** When the reading was taken, in the pixel font's words ("16:38", "MON 16:38", "03/12"). */
+  readAt: string
 }
 
 declare module 'claude-code' {
@@ -29,6 +53,7 @@ declare module 'claude-code' {
       clicks: Shaped<SessionProgress['clicks']>
       turnCount: Shaped<SessionProgress['turnCount']>
       busy: Shaped<SessionProgress['busy']>
+      claude2: Shaped<Claude2Gauge | null>
     }
   }
 }
