@@ -1,5 +1,5 @@
 // Space as Black Paradox draws it: pixel art over a violet nebula, a pale moon,
-// a blue planet below, purple asteroids and streaks of light. The
+// a blue planet below, purple asteroids and passing streaks of light. The
 // bounty hunter's gullwing car faces a wave of the Hellraisers' ships, under the
 // game's HUD: the health bar, the score in lime with the red bounty coin, the
 // seven lieutenants to catch and the chips equipped in the garage.
@@ -8,8 +8,8 @@ import type { Claude2Gauge, SessionProgress } from '../types'
 import { facetBall } from './odd-rock-out-scene'
 import { claude2Gauge, pixelMeasure, pixelWrite } from './quota-gauge'
 import type { GaugeLook } from './quota-gauge'
-import { H, W, bitmap, fitRules, later, moveTo, pixelText, poseRules, seeded, sprite } from './scene-kit'
-import type { Moves } from './scene-kit'
+import { H, W, bitmap, fitRules, motionRules, pixelText, seeded, sprite } from './scene-kit'
+import type { Motion } from './scene-kit'
 
 /** Ships in a wave: one goes down for each tool call, and a new wave flies in when it is cleared. */
 export const WAVE = 6
@@ -98,7 +98,7 @@ const CSS = [
   '.moon{fill:#c7cdef}.moond{fill:#a3aadc}.moonl{fill:#e6e9ff}.crater{fill:#aab1df}.rimlight{fill:none;stroke:#eef0ff;stroke-width:3;opacity:.5}',
   '.planet{fill:#2f6fd6}.planetd{fill:#1f4fa8}.cloud{fill:#e8f2ff;opacity:.7}.atmo{fill:none;stroke:#7fe0ff;stroke-width:16;opacity:.35}',
   '.a0{fill:#b878e8}.a1{fill:#9455cf}.a2{fill:#7038ad}.a3{fill:#4a2380}',
-  '.streak{fill:#bff6ff;opacity:.22}',
+  '.streak{fill:#bff6ff}',
   '.v1{fill:#01308d}.v2{fill:#0a2c60}.v3{fill:#023e75}.v4{fill:#025098}.v5{fill:#0567a8}.v6{fill:#026ec3}.v7{fill:#0291d0}',
   '.v8{fill:#00aaf1}.v9{fill:#7c9db9}.v10{fill:#4d4168}.v11{fill:#23111a}.v12{fill:#ff3d7a}.v13{fill:#ffd23a}.v14{fill:#d02ad0}',
   '.ff{fill:#ff9a2a}.fh{fill:#fff3a0}',
@@ -108,7 +108,7 @@ const CSS = [
   '.pin{fill:#8a8f9a}.chipl{fill:#ffffff;opacity:.35}.chipd{fill:#1a1a2a}.repair{fill:#3ad46a}.parry{fill:#ffcf3a}.missile{fill:#a66bff}.vampire{fill:#ff7a2a}',
   '.slot{fill:#0d1a10;opacity:.75}.slotl{fill:none;stroke:#b8ff3a;stroke-width:2}.slotd{fill:none;stroke:#4f6e24;stroke-width:2;stroke-dasharray:4 3}',
   '.cyan{fill:#2ad4f0}.navy{fill:#123a70}.frame{fill:none;stroke:#e8f53a;stroke-width:2.5}.seg{fill:#ff3d5e}.coin{fill:#ff2d4a}.coink{fill:#5a0a14}.shade{fill:#0b0a2e;opacity:.55}',
-  // The moving parts turn and grow around these points; MOVES says how.
+  // The moving parts turn and grow around these points; MOTION says how.
   '.thrust{transform-box:fill-box;transform-origin:100% 50%}.mz{transform-box:fill-box;transform-origin:0% 50%}',
   '.hit,.boom,.pop{transform-box:fill-box;transform-origin:50% 50%}',
   // claude_2's gauge: lime, then yellow from half the window, red from 80%; a spent window's frame blinks (scene-kit.ts).
@@ -116,25 +116,47 @@ const CSS = [
   '.qalarm{fill:none;stroke:#ff3d5e;stroke-width:2.5}',
 ].join('') + fitRules()
 
-const BOB = moveTo([0, -3], [0, -6], [0, -3], [0, 0])
+// While Claude works the car fires once a second, for as long as the turn runs:
+// the bolt leaves the nose (fo) with a muzzle flash (mz), crosses behind the
+// conversation and reaches the next ship of the wave (fi), which sparks (hit)
+// and jolts. Each tool call fires a fresh bolt and blows up the ship it downed
+// (boom); a cleared wave makes way for the next, which flies in (enter).
+const FIRE_S = 1
 
-// While Claude works the car fires: on one beat the bolt leaves the nose (fo)
-// with its muzzle flash (mz), on the next it has crossed behind the conversation
-// (fi) to the first ship of the wave, which sparks (hit) and jolts. Each tool
-// call fires a fresh bolt and blows up the ship it downed.
-const MOVES: Moves = {
-  '.bob': { poses: BOB },
-  '.b2': { poses: later(BOB, 1) },
-  '.b3': { poses: later(BOB, 2) },
-  '.thrust': { poses: ['transform:scale(1.18,1)', ''] },
-  '.fo': { fresh: 'transform:translate(130px,0)', poses: ['opacity:0', 'transform:translate(130px,0)'] },
-  '.mz': { poses: ['opacity:0', ''] },
-  '.fi': { fresh: 'opacity:0', poses: ['transform:translate(-20px,0)', 'opacity:0'] },
-  '.hit': { fresh: 'opacity:0', poses: ['transform:scale(1.2)', 'opacity:0'] },
-  '.jolt': { poses: ['transform:translate(6px,0)', ''] },
-  '.boom': { rest: 'opacity:0', fresh: 'transform:scale(1.2)' },
-  '.enter': { fresh: 'transform:translate(80px,0)' },
-  '.pop': { fresh: 'transform:scale(1.2)' },
+const MOTION: Motion = {
+  frames: {
+    bob: '0%,100%{transform:translate(0,0)}50%{transform:translate(0,-6px)}',
+    thrust: '0%,100%{transform:scale(1,1)}50%{transform:scale(1.18,1)}',
+    streak: '0%{transform:translate(0,0);opacity:0}20%{opacity:.4}80%{opacity:.4}100%{transform:translate(-260px,0);opacity:0}',
+    tw: '0%,100%{opacity:1}50%{opacity:.35}',
+    fo: '0%{transform:translate(0px,0);opacity:1}30%{transform:translate(520px,0);opacity:1}31%,100%{transform:translate(520px,0);opacity:0}',
+    mz: '0%{transform:scale(1);opacity:1}12%,100%{transform:scale(.3);opacity:0}',
+    fi: '0%,29%{transform:translate(-300px,0);opacity:0}30%{transform:translate(-300px,0);opacity:1}47%{transform:translate(0px,0);opacity:1}48%,100%{transform:translate(0px,0);opacity:0}',
+    hit: '0%,46%{transform:scale(.4);opacity:0}50%{transform:scale(1.1);opacity:1}64%,100%{transform:scale(1.4);opacity:0}',
+    jolt: '0%,47%{transform:translate(0px,0)}52%{transform:translate(6px,0)}62%,100%{transform:translate(0px,0)}',
+    boom: '0%{transform:scale(.3);opacity:0}30%{transform:scale(1.2);opacity:1}100%{transform:scale(1.5);opacity:0}',
+    enter: '0%{transform:translate(320px,0);opacity:0}100%{transform:translate(0px,0);opacity:1}',
+    pop: '0%{transform:scale(0)}70%{transform:scale(1.2)}100%{transform:scale(1)}',
+  },
+  parts: {
+    '.bob': { frames: 'bob', seconds: 3 },
+    '.b2': { frames: 'bob', seconds: 3.6, ahead: 1 },
+    '.b3': { frames: 'bob', seconds: 4.2, ahead: 2 },
+    '.thrust': { frames: 'thrust', seconds: 0.9 },
+    '.streak': { frames: 'streak', seconds: 5, easing: 'linear', rest: 'opacity:.22' },
+    '.s2': { frames: 'streak', seconds: 6.5, easing: 'linear', ahead: 2 },
+    '.s3': { frames: 'streak', seconds: 4.2, easing: 'linear', ahead: 3.4 },
+    '.tw': { frames: 'tw', seconds: 4 },
+    '.tw2': { frames: 'tw', seconds: 6, ahead: 2 },
+    '.fo': { frames: 'fo', seconds: FIRE_S, easing: 'linear', isFresh: true },
+    '.mz': { frames: 'mz', seconds: FIRE_S, easing: 'ease-out', isFresh: true },
+    '.fi': { frames: 'fi', seconds: FIRE_S, easing: 'linear', isFresh: true },
+    '.hit': { frames: 'hit', seconds: FIRE_S, easing: 'ease-out', isFresh: true },
+    '.jolt': { frames: 'jolt', seconds: FIRE_S, easing: 'linear', isFresh: true },
+    '.boom': { frames: 'boom', seconds: 0.9, easing: 'ease-out', isOnce: true, rest: 'opacity:0' },
+    '.enter': { frames: 'enter', seconds: 0.8, easing: 'ease-out', isOnce: true },
+    '.pop': { frames: 'pop', seconds: 0.5, easing: 'ease-out', isOnce: true },
+  },
 }
 
 // ---------------------------------------------------------------- space
@@ -144,7 +166,7 @@ function stars(): string {
   let white = ''
   let cyan = ''
   let pink = ''
-  let glinting = ''
+  let twinkling = ''
 
   for (let i = 0; i < 150; i++) {
     const x = Math.round(rand() * W)
@@ -153,7 +175,7 @@ function stars(): string {
     const square = `M${x} ${y}h${size}v${size}h-${size}z`
     const pick = rand()
     if (i % 9 === 0) {
-      glinting += `<path class="star" d="${square}M${x - size} ${y + size / 2 - 0.5}h${size * 3}v1h-${size * 3}zM${x + size / 2 - 0.5} ${y - size}h1v${size * 3}h-1z"/>`
+      twinkling += `<path class="star tw${i % 2 === 0 ? '' : ' tw2'}" d="${square}M${x - size} ${y + size / 2 - 0.5}h${size * 3}v1h-${size * 3}zM${x + size / 2 - 0.5} ${y - size}h1v${size * 3}h-1z"/>`
     } else if (pick < 0.6) {
       white += square
     } else if (pick < 0.82) {
@@ -163,7 +185,7 @@ function stars(): string {
     }
   }
 
-  return `<path class="star" d="${white}"/><path class="starc" d="${cyan}"/><path class="starp" d="${pink}"/>${glinting}`
+  return `<path class="star" d="${white}"/><path class="starc" d="${cyan}"/><path class="starp" d="${pink}"/>${twinkling}`
 }
 
 function moon(): string {
@@ -202,7 +224,7 @@ function streaks(): string {
     const x = Math.round(200 + rand() * 1300)
     const y = Math.round(60 + rand() * 700)
     const length = Math.round(60 + rand() * 140)
-    s += `<rect class="streak" x="${x}" y="${y}" width="${length}" height="2"/>`
+    s += `<rect class="streak${['', ' s2', ' s3'][i % 3] ?? ''}" x="${x}" y="${y}" width="${length}" height="2"/>`
   }
 
   return s
@@ -405,7 +427,7 @@ export function spaceScene(progress: SessionProgress): string {
 
   return (
     `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${W} ${H}" preserveAspectRatio="xMidYMid slice">` +
-    `<style>${CSS}${poseRules(MOVES, progress.pose)}</style>` +
+    `<style>${CSS}${motionRules(MOTION, progress.clock)}</style>` +
     defs + space + left + right +
     '</svg>'
   )

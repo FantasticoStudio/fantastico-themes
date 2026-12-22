@@ -9,8 +9,8 @@ import type { Claude2Gauge, SessionProgress } from '../types'
 import { letters, rowWidth } from './glyphs'
 import { claude2Gauge, pixelMeasure, pixelWrite } from './quota-gauge'
 import type { GaugeLook } from './quota-gauge'
-import { H, W, fitRules, later, moveTo, pixelText, poseRules, seeded, sprite, turnTo } from './scene-kit'
-import type { Moves } from './scene-kit'
+import { H, W, fitRules, motionRules, pixelText, seeded, sprite } from './scene-kit'
+import type { Motion } from './scene-kit'
 
 /** Cells on a ticket: one scratched for each tool call in a turn. */
 export const CELLS = 9
@@ -138,7 +138,7 @@ const CSS = [
   '.day{display:none}.night{display:inline}',
   '}',
   '.grain{fill:url(#grain)}',
-  // The moving parts turn and grow around these points; MOVES says how.
+  // The moving parts turn and grow around these points; MOTION says how.
   '.sway{transform-box:fill-box;transform-origin:50% 0}.pop{transform-box:fill-box;transform-origin:50% 50%}',
   // claude_2's LED board: green, amber from half, red from 80%; a spent window's frame blinks.
   '.qbox{fill:#2a1d14}.qface{fill:#0d110c}.qscrew{fill:#8a7a62}',
@@ -147,22 +147,28 @@ const CSS = [
   '.qa{fill:none;stroke:#ff4a3a;stroke-width:2}',
 ].join('') + fitRules()
 
-const LAMPS = ['opacity:.72', 'opacity:.86', '']
-const SWAY = turnTo(0.7, 1.4, 0.7, 0)
-
 // The machine's lamps chase each other, the bead curtain sways and the coin
-// rubs while Claude works; the silver on a new cell is half gone for a beat, a
-// new line of the receipt slides out.
-const MOVES: Moves = {
-  '.lit': { poses: LAMPS },
-  '.l2': { poses: later(LAMPS, 1) },
-  '.l3': { poses: later(LAMPS, 2) },
-  '.sway': { poses: SWAY },
-  '.s2': { poses: later(SWAY, 2) },
-  '.scratch': { rest: 'opacity:0', fresh: 'opacity:.55' },
-  '.rub': { poses: moveTo([-9, -4], [0, 0]) },
-  '.print': { fresh: 'transform:translate(0,-8px)' },
-  '.pop': { fresh: 'transform:scale(1.2)' },
+// rubs; the silver on a new cell wears off, a new line of the receipt prints.
+const MOTION: Motion = {
+  frames: {
+    lit: '0%,100%{opacity:.75}50%{opacity:1}',
+    sway: '0%,100%{transform:rotate(0deg)}50%{transform:rotate(1.4deg)}',
+    scratch: '0%{opacity:1}100%{opacity:0}',
+    rub: '0%,100%{transform:translate(0,0)}50%{transform:translate(-9px,-4px)}',
+    print: '0%{transform:translate(0,-14px);opacity:0}100%{transform:translate(0,0);opacity:1}',
+    pop: '0%{transform:scale(0)}70%{transform:scale(1.2)}100%{transform:scale(1)}',
+  },
+  parts: {
+    '.lit': { frames: 'lit', seconds: 2.6 },
+    '.l2': { frames: 'lit', seconds: 2.6, ahead: 0.9 },
+    '.l3': { frames: 'lit', seconds: 2.6, ahead: 1.7 },
+    '.sway': { frames: 'sway', seconds: 5 },
+    '.s2': { frames: 'sway', seconds: 6.2, ahead: 2 },
+    '.scratch': { frames: 'scratch', seconds: 0.7, easing: 'ease-in', isOnce: true, rest: 'opacity:0' },
+    '.rub': { frames: 'rub', seconds: 0.9 },
+    '.print': { frames: 'print', seconds: 0.6, easing: 'ease-out', isOnce: true },
+    '.pop': { frames: 'pop', seconds: 0.5, easing: 'ease-out', isOnce: true },
+  },
 }
 
 // ---------------------------------------------------------------- the bar
@@ -568,7 +574,7 @@ export function barScene(progress: SessionProgress): string {
 
   return (
     `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${W} ${H}" preserveAspectRatio="xMidYMid slice">` +
-    `<style>${CSS}${poseRules(MOVES, progress.pose)}</style>` +
+    `<style>${CSS}${motionRules(MOTION, progress.clock)}</style>` +
     defs + base + left + right +
     `<rect class="grain" width="${W}" height="${H}"/>` +
     '</svg>'

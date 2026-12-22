@@ -101,15 +101,18 @@ The back room of an Italian bar from *Scratcher Simulator*, a scratch-card rogue
 
 Claude's replies sit in the game's black description box; your messages are receipts.
 
-## Motion
+## Two versions of each theme
 
-The scenes move while Claude works, one pose a second, and hold still the rest of the time. They hold no CSS animation: a single one, however small, makes the desktop app redraw the whole window at every frame, for about 9% of an RTX 5070 and a CPU core as long as the scene is in view. On a phone the scenes hold still.
+- **Animated**, the default: the scene always moves, and follows Claude's work. It is drawn again at most once every 3 seconds, and its animations carry on from where they were.
+- **Static**: the same scene at one good moment, with nothing that moves. It doesn't follow the work, and clicks do nothing. claude_2's gauge stays as it was when the version came on, with the time of its reading beside it; run the command again to bring it up to date.
+
+The animated version has a cost: a CSS animation, however small, makes the desktop app redraw the whole window at every frame, for about 9% of an RTX 5070 and a CPU core as long as the scene is in view. The static one costs next to nothing, so it suits a laptop on battery.
 
 ## claude_2's usage limits
 
 Where claude_2's runs left a reading, every theme shows its limits in its own way: a proof pinned under the lamp in What Da Font, a chalkboard staked by Grandpa's bench in Odd Rock Out, lines of the viewfinder in Green Inferno, the HUD in Black Paradox, an LED board over the back room's doorway in Scratcher Simulator.
 
-- A segmented bar for the 5-hour window and one for the weekly window, with the share used and when each resets. The bars change color from half the window and again from 80%; a spent window's frame blinks while Claude works. A window past its reset shows as empty.
+- A segmented bar for the 5-hour window and one for the weekly window, with the share used and when each resets. The bars change color from half the window and again from 80%; a spent window's frame blinks in the animated version. A window past its reset shows as empty.
 - The reading is the newest `rate_limit_event` that `claude2-run.ps1` (the claude2-monitor mod's script) logged in `%USERPROFILE%\.claude\claude2-runs`, checked every 30 seconds. "AS OF" says when it was taken: use of claude_2 by hand after that run is not in it.
 - Without that folder nothing is drawn, and nothing is reported.
 
@@ -120,7 +123,8 @@ Each theme has a quiet ambience and short cues for sending, tool calls and the e
 ## Commands
 
 - `/fantastico-what-da-font`, `/fantastico-odd-rock-out`, `/fantastico-green-inferno`, `/fantastico-black-paradox` and `/fantastico-scratcher` pick a theme: type `/fant` and the command menu lists them all. The choice is remembered.
-- `/fantastico` followed by a word of the name works too, such as `/fantastico odd` or `/fantastico paradox`.
+- The same commands ending in `-static`, such as `/fantastico-black-paradox-static`, pick the static version.
+- `/fantastico` followed by a word of the name works too, such as `/fantastico odd` or `/fantastico paradox static`; `/fantastico static` is the static version of the theme that is on.
 - `/fantastico-off` turns the theme off; `/fantastico` alone lists the themes.
 - The commands work while Claude is still answering.
 

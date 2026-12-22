@@ -145,6 +145,7 @@ export const blackParadox: Theme = {
   look: blackParadoxLook,
   scene: spaceScene,
   alt: "Pixel-art space: a gullwing flying car facing a wave of enemy ships, a pale moon, a planet below, the score and the bounties, and claude_2's usage gauge where its runs left a reading",
+  still: { turnCalls: [], prints: [], calls: 42, turnsDone: 4, clicks: 4, turnCount: 0, busy: false },
   clickLimit: CHIPS.length,
   clickDone: 'Loadout complete: four chips equipped.',
   problems: palette.problems,

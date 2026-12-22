@@ -168,6 +168,7 @@ export const scratcher: Theme = {
   look: scratcherLook,
   scene: barScene,
   alt: "An Italian bar: bottles on the shelf, a scratch card pinned to the wall, and the green scratch-card machine through the bead curtain, and claude_2's usage on an LED board where its runs left a reading",
+  still: { turnCalls: [...'ABCDE'], prints: [], calls: 36, turnsDone: 5, clicks: 3, turnCount: 5, busy: false },
   clickLimit: CHARMS.length,
   clickDone: 'Five lucky charms. Now scratch with the coin.',
   problems: palette.problems,

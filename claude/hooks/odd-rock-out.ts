@@ -166,6 +166,7 @@ export const oddRockOut: Theme = {
   look: oddRockOutLook,
   scene: gardenScene,
   alt: "The garden of Odd Rock Out: a cottage, a heap of pebbles with a rake, a pile of checked pebbles and a bench of finds, and claude_2's usage on a chalkboard where its runs left a reading",
+  still: { turnCalls: [], prints: [], calls: 28, turnsDone: 4, clicks: 2, turnCount: 0, busy: false },
   clickLimit: GNOMES,
   clickDone: 'All five gnomes found.',
   problems: palette.problems,

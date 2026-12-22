@@ -7,8 +7,8 @@ import type { Claude2Gauge, SessionProgress } from '../types'
 import { letters, r, rowWidth } from './glyphs'
 import { claude2Gauge, strokeMeasure, strokeWrite } from './quota-gauge'
 import type { GaugeLook } from './quota-gauge'
-import { H, W, fitRules, later, moveTo, poseRules, seeded, turnTo } from './scene-kit'
-import type { Moves } from './scene-kit'
+import { H, W, fitRules, motionRules, seeded } from './scene-kit'
+import type { Motion } from './scene-kit'
 
 /** Gnomes hidden in the garden, one shown per click. */
 export const GNOMES = 5
@@ -179,7 +179,7 @@ const CSS = [
   '.hz1{stop-color:#24375f}.hz2{stop-color:#24375f;stop-opacity:.55}.hl{opacity:.04}',
   '.day{display:none}.night{display:inline}',
   '}',
-  // The moving parts turn and grow around these points; MOVES says how.
+  // The moving parts turn and grow around these points; MOTION says how.
   '.sway,.pop{transform-box:fill-box;transform-origin:50% 100%}.flutter{transform-box:fill-box;transform-origin:50% 0}',
   '.glint{transform-box:fill-box;transform-origin:50% 50%}',
   // claude_2's chalkboard: white chalk, yellow from half, red from 80%; a spent window's frame blinks.
@@ -190,35 +190,39 @@ const CSS = [
   '.qa{fill:none;stroke:#f28a7a;stroke-width:2}',
 ].join('') + fitRules()
 
-const DRIFT = moveTo([2, 0], [4, 0], [6, 0], [8, 0], [6, 0], [4, 0], [2, 0], [0, 0])
-const TWINKLE = ['opacity:.75', 'opacity:.45', 'opacity:.75', '']
-const SWAY = turnTo(0.35, 0.7, 0.35, 0)
-const FLOAT = [
-  'transform:translate(3px,-5px);opacity:.6',
-  'transform:translate(7px,-10px);opacity:.85',
-  'transform:translate(10px,-14px)',
-  'transform:translate(5px,-7px);opacity:.5',
-]
-
 // Clouds, stars, trees, the drone, the kite, the duck and the fireflies; a new
-// pebble hangs over the pile for a beat, a new find pops up on the bench.
-const MOVES: Moves = {
-  '.cloud': { poses: DRIFT },
-  '.c2': { poses: later(DRIFT, 3) },
-  '.c3': { poses: later(DRIFT, 5) },
-  '.tw': { poses: TWINKLE },
-  '.tw2': { poses: later(TWINKLE, 2) },
-  '.bob': { poses: moveTo([0, -4], [0, -8], [0, -4], [0, 0]) },
-  '.paddle': { poses: moveTo([0, -2], [0, 0]) },
-  '.sway': { poses: SWAY },
-  '.sway2': { poses: later(SWAY, 2) },
-  '.flutter': { poses: turnTo(3, 0, -3, 0) },
-  '.glint': { poses: ['transform:scale(.7);opacity:.55', ''] },
-  '.ff': { poses: FLOAT },
-  '.f2': { poses: later(FLOAT, 1) },
-  '.f3': { poses: later(FLOAT, 2) },
-  '.drop': { fresh: 'transform:translate(0,-24px)' },
-  '.pop': { fresh: 'transform:scale(1.15)' },
+// pebble drops on the pile, a new find pops up on the bench.
+const MOTION: Motion = {
+  frames: {
+    drift: '0%,100%{transform:translate(0,0)}50%{transform:translate(14px,0)}',
+    tw: '0%,100%{opacity:1}50%{opacity:.45}',
+    bob: '0%,100%{transform:translate(0,0)}50%{transform:translate(0,-8px)}',
+    paddle: '0%,100%{transform:translate(0,0)}50%{transform:translate(0,-2px)}',
+    sway: '0%,100%{transform:rotate(0deg)}50%{transform:rotate(.7deg)}',
+    flutter: '0%,100%{transform:rotate(-3deg)}50%{transform:rotate(3deg)}',
+    glint: '0%,100%{transform:scale(.7);opacity:.55}50%{transform:scale(1.1);opacity:1}',
+    float: '0%,100%{transform:translate(0,0);opacity:.35}50%{transform:translate(10px,-14px);opacity:1}',
+    drop: '0%{transform:translate(0,-60px);opacity:0}70%{opacity:1}100%{transform:translate(0,0);opacity:1}',
+    pop: '0%{transform:scale(0)}70%{transform:scale(1.15)}100%{transform:scale(1)}',
+  },
+  parts: {
+    '.cloud': { frames: 'drift', seconds: 40 },
+    '.c2': { frames: 'drift', seconds: 52, ahead: 20 },
+    '.c3': { frames: 'drift', seconds: 46, ahead: 33 },
+    '.tw': { frames: 'tw', seconds: 5 },
+    '.tw2': { frames: 'tw', seconds: 7, ahead: 3 },
+    '.bob': { frames: 'bob', seconds: 4 },
+    '.paddle': { frames: 'paddle', seconds: 3 },
+    '.sway': { frames: 'sway', seconds: 8 },
+    '.sway2': { frames: 'sway', seconds: 10, ahead: 4 },
+    '.flutter': { frames: 'flutter', seconds: 4 },
+    '.glint': { frames: 'glint', seconds: 3.2 },
+    '.ff': { frames: 'float', seconds: 6 },
+    '.f2': { frames: 'float', seconds: 8, ahead: 3 },
+    '.f3': { frames: 'float', seconds: 7, ahead: 5 },
+    '.drop': { frames: 'drop', seconds: 0.8, easing: 'cubic-bezier(.3,.7,.4,1)', isOnce: true },
+    '.pop': { frames: 'pop', seconds: 0.6, easing: 'ease-out', isOnce: true },
+  },
 }
 
 // ---------------------------------------------------------------- shapes
@@ -804,7 +808,7 @@ export function gardenScene(progress: SessionProgress): string {
 
   return (
     `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${W} ${H}" preserveAspectRatio="xMidYMid slice">` +
-    `<style>${CSS}${poseRules(MOVES, progress.pose)}</style>` +
+    `<style>${CSS}${motionRules(MOTION, progress.clock)}</style>` +
     defs + base + leftBottom + rightTop + rightBottom +
     '</svg>'
   )

@@ -17,13 +17,18 @@ export type SessionProgress = {
   turnCount: number
   /** Whether the main loop's turn is running, from its start (before any tool call) to its end. */
   busy: boolean
-  /**
-   * Which still drawing of its moving parts a scene shows: 0 at rest, 1 for a beat after something
-   * happened, then one more each beat while Claude works. Absent, at rest.
-   */
-  pose?: number
+  /** What time it is in an animated scene; absent, the drawing is a still one and nothing moves. */
+  clock?: SceneClock
   /** claude_2's usage limits, where its runs left a reading; absent or null, nothing to draw. */
   claude2?: Claude2Gauge | null
+}
+
+/** The time an animated scene is drawn at, in seconds: its animations carry on from there. */
+export type SceneClock = {
+  /** Since the scene first moved. */
+  at: number
+  /** Since the last piece of news: a tool call, a turn that starts or ends, a click. */
+  since: number
 }
 
 /** One window of claude_2's usage limit, ready to draw. */
@@ -59,7 +64,8 @@ declare module 'claude-code' {
       turnCount: Shaped<SessionProgress['turnCount']>
       busy: Shaped<SessionProgress['busy']>
       claude2: Shaped<Claude2Gauge | null>
-      pose: Shaped<number>
+      drawn: Shaped<SessionProgress>
+      stillGauge: Shaped<Claude2Gauge | null>
     }
   }
 }

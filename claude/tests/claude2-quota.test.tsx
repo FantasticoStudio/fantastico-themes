@@ -8,7 +8,7 @@ import { CHUNK, MAX_SCAN, QUOTA_POLL_MS, formatWhen, gaugeOf, latestReading, par
 import type { FsAccess, LogMemo } from '../hooks/claude2-quota'
 import { glyphFor, textWidth } from '../hooks/glyphs'
 import { quotaLevel } from '../hooks/quota-gauge'
-import { THEMES } from '../hooks/register'
+import { REDRAW_MS, THEMES } from '../hooks/register'
 
 const HOUR = 3600 * 1000
 const NOW = Date.UTC(2026, 11, 15, 15, 40)
@@ -186,8 +186,9 @@ test("the session reads claude_2's limits at its start and empties a window once
     ['20261215-150000-bbbb.jsonl', { text: [SYSTEM, eventLine(0.35, 0.04, NOW + 60_000, NOW - 5000), RESULT].join('\n'), mtimeMs: NOW - 4000 }],
   ])
   mock.env(on, { USERPROFILE: HOME })
-  mock.store(on, { theme: 'off' })
+  mock.store(on, { theme: 'black-paradox-static' })
   const clock = mock.clock(on, { now: NOW })
+  on('theme.set', () => ({ value: { isDrawn: true, requestId: 'x' } }))
   on('session.start', (_, e) => ({ cwd: e.cwd }))
   on('command.register', () => ({ value: { command: 'fantastico' } }))
   on('fs.list', (_, e) => {
@@ -207,6 +208,9 @@ test("the session reads claude_2's limits at its start and empties a window once
   const first = state.get('claude2') as Claude2Gauge | undefined
   expect(first?.fiveHour?.used).toBe(0.35)
   expect(first?.sevenDay?.used).toBe(0.04)
+  // The static scene starts with that reading, and keeps it.
+  expect(state.get('stillGauge')).toEqual(first)
+  state.delete('stillGauge')
 
   // Nothing new: the poll writes nothing, so the backdrop is not redrawn.
   state.delete('claude2')
@@ -218,6 +222,9 @@ test("the session reads claude_2's limits at its start and empties a window once
   const later = state.get('claude2') as Claude2Gauge | undefined
   expect(later?.fiveHour).toEqual({ used: 0, resets: '', isBlocked: false })
   expect(later?.sevenDay?.used).toBe(0.04)
+  expect(state.has('stillGauge')).toBe(false)
+  await clock.advance(REDRAW_MS)
+  expect((state.get('drawn') as SessionProgress | undefined)?.claude2).toEqual(later)
 })
 
 test('a session with no runs folder draws no gauge', async ($, on) => {

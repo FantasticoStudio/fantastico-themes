@@ -5,13 +5,13 @@
 
 import type { ThemeColors, ThemeMessageRule, ThemeSetArgs, ThemeSound, ThemeStyle } from 'claude-code'
 
-import type { Claude2Gauge, SessionProgress } from '../types'
+import type { Claude2Gauge, SceneClock, SessionProgress } from '../types'
 import { letters, r, rowWidth } from './glyphs'
 import { makeColors } from './make-colors.js'
 import { claude2Gauge, strokeMeasure, strokeWrite } from './quota-gauge'
 import type { GaugeLook } from './quota-gauge'
-import { H, W, fitRules, later, moveTo, poseRules, seeded, turnTo } from './scene-kit'
-import type { Moves, Theme } from './scene-kit'
+import { H, W, fitRules, motionRules, seeded } from './scene-kit'
+import type { Motion, Theme } from './scene-kit'
 
 export const WHAT_DA_FONT = 'what-da-font'
 
@@ -29,8 +29,8 @@ export type PrintShop = {
   tidied: number
   /** claude_2's limits, printed on a proof under the lamp; absent or null, no proof. */
   claude2?: Claude2Gauge | null
-  /** The pose of the moving parts, as SessionProgress has it. */
-  pose?: number
+  /** What time it is in the scene, as SessionProgress has it: absent, nothing moves. */
+  clock?: SceneClock
 }
 
 // ---------------------------------------------------------------- colors
@@ -244,7 +244,7 @@ const CSS = [
   '.g1{stop-opacity:.6}.g2{stop-opacity:.22}.badge{fill:#5c1e18}',
   '.day{display:none}.night{display:inline}',
   '}',
-  // The moving parts turn and grow around these points; MOVES says how.
+  // The moving parts turn and grow around these points; MOTION says how.
   '.sway,.fresh{transform-box:fill-box;transform-origin:50% 0}',
   // claude_2's proof: bars inked in black, ochre from half, red from 80%; a spent window's frame blinks red.
   '.qf{fill:none;stroke:#2b231a;stroke-width:1.4}.qo{fill:#cdbb93;opacity:.5}.qm{fill:#c27a1c}',
@@ -253,22 +253,28 @@ const CSS = [
   '@media (prefers-color-scheme:dark){.qf{stroke:#1d1711}.qo{fill:#a89474}.qm{fill:#9a6420}.qmt{stroke:#9a6420}.qa{stroke:#8e2a27}}',
 ].join('') + fitRules()
 
-const SWAY = turnTo(0.6, 1.2, 0.6, 0, -0.6, -1.2, -0.6, 0)
-const DRIFT = moveTo([2, -5], [4, -9], [6, -14], [8, -18], [6, -14], [4, -9], [2, -5], [0, 0])
-
 // The posters and the ivy sway, the dust drifts in the light and the lamp
-// breathes; a new sort hangs over the stick for a beat, a new poster unrolls.
-const MOVES: Moves = {
-  '.sway': { poses: SWAY },
-  '.d1': { poses: later(SWAY, 2) },
-  '.d2': { poses: later(SWAY, 4) },
-  '.d3': { poses: later(SWAY, 6) },
-  '.mote': { poses: DRIFT },
-  '.m1': { poses: later(DRIFT, 3) },
-  '.m2': { poses: later(DRIFT, 5) },
-  '.glow': { poses: ['opacity:.94', 'opacity:.88', 'opacity:.94', ''] },
-  '.drop': { fresh: 'transform:translate(0,-14px)' },
-  '.fresh': { fresh: 'transform:scale(1,.6)' },
+// breathes; a new sort drops into the stick, a new poster unrolls.
+const MOTION: Motion = {
+  frames: {
+    sway: '0%,100%{transform:rotate(0deg)}30%{transform:rotate(1.2deg)}70%{transform:rotate(-1.2deg)}',
+    drift: '0%,100%{transform:translate(0,0)}50%{transform:translate(8px,-18px)}',
+    breathe: '0%,100%{opacity:.88}50%{opacity:1}',
+    drop: '0%{transform:translate(0,-34px);opacity:0}60%{opacity:1}100%{transform:translate(0,0);opacity:1}',
+    unroll: '0%{transform:scale(1,0)}100%{transform:scale(1,1)}',
+  },
+  parts: {
+    '.sway': { frames: 'sway', seconds: 9 },
+    '.d1': { frames: 'sway', seconds: 11, ahead: 3 },
+    '.d2': { frames: 'sway', seconds: 13, ahead: 6 },
+    '.d3': { frames: 'sway', seconds: 10, ahead: 8 },
+    '.mote': { frames: 'drift', seconds: 26 },
+    '.m1': { frames: 'drift', seconds: 31, ahead: 9 },
+    '.m2': { frames: 'drift', seconds: 23, ahead: 15 },
+    '.glow': { frames: 'breathe', seconds: 8 },
+    '.drop': { frames: 'drop', seconds: 0.7, easing: 'cubic-bezier(.2,.8,.3,1)', isOnce: true },
+    '.fresh': { frames: 'unroll', seconds: 1, easing: 'ease-out', isOnce: true },
+  },
 }
 
 function bricks(id: string, cx: number, cy: number, w: number, h: number, seed: number): { def: string; body: string } {
@@ -588,7 +594,7 @@ export function printShopScene(shop: PrintShop): string {
 
   return (
     `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${W} ${H}" preserveAspectRatio="xMidYMid slice">` +
-    `<style>${CSS}${poseRules(MOVES, shop.pose)}</style>` +
+    `<style>${CSS}${motionRules(MOTION, shop.clock)}</style>` +
     defs + base + leftTop + rightTop + leftBottom + rightBottom +
     '</svg>'
   )
@@ -608,10 +614,11 @@ export const whatDaFont: Theme = {
       xp: progress.calls * 10 + progress.turnsDone * 25 + tidied,
       tidied,
       claude2: progress.claude2,
-      pose: progress.pose,
+      clock: progress.clock,
     })
   },
   alt: "The print shop of What Da Font: a type case with a composing stick, posters on a line, a lamp and an arched window, and claude_2's usage on a proof under the lamp where its runs left a reading",
+  still: { turnCalls: [...'WHATDAFONT'], prints: ['INK', 'TYPE', 'SERIF', 'FONT'], calls: 64, turnsDone: 9, clicks: 3, turnCount: 10, busy: false },
   clickLimit: FLOOR_SORTS,
   clickDone: 'The floor is tidy. Good type, good days.',
   problems: colorProblems,

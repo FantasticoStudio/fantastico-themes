@@ -3,7 +3,7 @@
 
 import type { ThemeSetArgs } from 'claude-code'
 
-import type { SessionProgress } from '../types'
+import type { SceneClock, SessionProgress } from '../types'
 import { r } from './glyphs'
 
 /** The box every scene is drawn in, cropped to fill the window. */
@@ -18,6 +18,8 @@ export type Theme = {
   /** `full` false leaves out style and sound, for a build that refuses them. */
   look: (full: boolean) => ThemeSetArgs
   scene: (progress: SessionProgress) => string
+  /** What the static version shows, for as long as it is on: the scene at a good moment. */
+  still: Omit<SessionProgress, 'clock' | 'claude2'>
   alt: string
   /** How many clicks on the backdrop do something; the last one earns `clickDone`. */
   clickLimit: number
@@ -39,57 +41,64 @@ export function seeded(seed: number): () => number {
   }
 }
 
-// ---------------------------------------------------------------- poses
+// ---------------------------------------------------------------- motion
+
+/** One moving part of an animated scene. */
+export type Part = {
+  /** The keyframes it follows, by their name in Motion.frames. */
+  frames: string
+  /** How long one round takes. */
+  seconds: number
+  /** ease-in-out when left out. */
+  easing?: string
+  /** Seconds it starts ahead of the others, so that two parts don't move as one. */
+  ahead?: number
+  /** Its rounds start over with each piece of news: a tool call, a turn, a click. */
+  isFresh?: boolean
+  /** It moves once, for the last piece of news, and stays where it ends. */
+  isOnce?: boolean
+  /** CSS declarations where nothing moves it; the markup as it stands when left out. */
+  rest?: string
+}
+
+/** What moves in a scene: the keyframes by name, and the parts by CSS selector (a later one wins). */
+export type Motion = {
+  frames: Readonly<Record<string, string>>
+  parts: Readonly<Record<string, Part>>
+}
+
+/** The frame of a spent usage window blinks in every animated scene. */
+const SHARED: Motion = {
+  frames: { qb: '0%{opacity:1}50%{opacity:.25}' },
+  parts: { '.qblink': { frames: 'qb', seconds: 1, easing: 'step-end' } },
+}
+
+/** The CSS that moves one part, already as far along as `clock` says. */
+function playing({ frames, seconds, easing = 'ease-in-out', ahead = 0, isFresh = false, isOnce = false }: Part, clock: SceneClock): string {
+  const into = isOnce ? clock.since : ((isFresh ? clock.since : clock.at) + ahead) % seconds
+
+  return `animation:${frames} ${seconds}s ${easing} ${r(-into)}s ${isOnce ? '1 both' : 'infinite'}`
+}
 
 /**
- * What a moving part looks like in each pose, as CSS declarations. The scenes
- * hold no CSS animation, not even a stepped one: a single one makes the desktop
- * app redraw the window at every frame of the screen, which cost 9% of a GPU
- * and a CPU core for as long as the scene was in view. A scene is a still
- * drawing instead, and the mod draws the next one once a beat while Claude works.
+ * The CSS of a scene's moving parts. With no clock the drawing is a still one
+ * and holds no animation at all, not even a stepped one: a single one makes the
+ * desktop app redraw the window at every frame, which costs about 9% of a GPU
+ * and a CPU core for as long as the scene is in view.
+ *
+ * With a clock everything moves, and carries on from where it was: a scene
+ * drawn again starts its animations afresh, so each gets a negative delay that
+ * puts it where the drawing before had taken it.
  */
-export type Move = {
-  /** At rest, while nothing happens (pose 0); the markup as it stands when left out. */
-  rest?: string
-  /** For one beat after something happened (pose 1): a tool call, the end of a turn, a click. */
-  fresh?: string
-  /** While Claude works (pose 2 and on), one after the other, then again from the first. */
-  poses?: readonly string[]
-}
+export function motionRules(motion: Motion, clock?: SceneClock): string {
+  const rules = Object.entries({ ...motion.parts, ...SHARED.parts }).map(([selector, part]) => {
+    const css = [part.rest ?? '', clock === undefined ? '' : playing(part, clock)].filter(rule => rule !== '').join(';')
 
-/** The moving parts of a scene by CSS selector; a later one wins over an earlier. */
-export type Moves = Readonly<Record<string, Move>>
+    return css === '' ? '' : `${selector}{${css}}`
+  })
+  const frames = clock === undefined ? [] : Object.entries({ ...motion.frames, ...SHARED.frames }).map(([name, steps]) => `@keyframes ${name}{${steps}}`)
 
-/** The pose that shows what just happened. */
-export const FRESH = 1
-
-/** The frame of a spent usage window blinks in every scene while Claude works. */
-const SHARED_MOVES: Moves = { '.qblink': { poses: ['opacity:.25', ''] } }
-
-/** The CSS that puts a scene's moving parts in one pose. */
-export function poseRules(moves: Moves, pose = 0): string {
-  return Object.entries({ ...moves, ...SHARED_MOVES })
-    .map(([selector, { rest = '', fresh = rest, poses = [] }]) => {
-      const rule = pose < FRESH ? rest : pose === FRESH ? fresh : (poses[(pose - FRESH - 1) % poses.length] ?? rest)
-
-      return rule === '' ? '' : `${selector}{${rule}}`
-    })
-    .join('')
-}
-
-/** The same poses, started `by` beats later, so that two parts don't move as one. */
-export function later(poses: readonly string[], by: number): string[] {
-  return poses.map((_, i) => poses[(i + by) % poses.length] ?? '')
-}
-
-/** Poses that move a part to each point in turn. */
-export function moveTo(...points: readonly (readonly [number, number])[]): string[] {
-  return points.map(([x, y]) => `transform:translate(${x}px,${y}px)`)
-}
-
-/** Poses that turn a part to each angle in turn. */
-export function turnTo(...degrees: readonly number[]): string[] {
-  return degrees.map(angle => `transform:rotate(${angle}deg)`)
+  return [...frames, ...rules].join('')
 }
 
 const NARROW: readonly (readonly [number, number])[] = [

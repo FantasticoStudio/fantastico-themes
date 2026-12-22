@@ -9,8 +9,8 @@ import type { Claude2Gauge, SessionProgress } from '../types'
 import { r } from './glyphs'
 import { claude2Gauge, pixelMeasure, pixelWrite } from './quota-gauge'
 import type { GaugeLook } from './quota-gauge'
-import { H, W, bitmap, fitRules, later, moveTo, pixelText, poseRules, seeded, turnTo } from './scene-kit'
-import type { Moves } from './scene-kit'
+import { H, W, bitmap, fitRules, motionRules, pixelText, seeded } from './scene-kit'
+import type { Motion } from './scene-kit'
 
 /** Points of interest in a case, as in the game's counter. */
 export const EVIDENCE = 14
@@ -42,7 +42,7 @@ const CSS = [
   '.ui{fill:#e8e4d8}.red{fill:#c4302b}.dark{fill:#140c12}.mark{fill:none;stroke:#e8e4d8;stroke-width:3;stroke-dasharray:4 3}',
   '.thumb0{fill:#2f4b32}.thumb1{fill:#567a50}.thumb2{fill:#2c5a61}.thumb3{fill:#77745c}',
   '.pack{fill:#7a5a2e}.packd{fill:#5a4020}.brass{fill:#b8913c}.tape{fill:#1b1b1b}.tapel{fill:#d8d2bf}.map{fill:#cfc39c}.mapl{fill:none;stroke:#8a3a2a;stroke-width:1.5}',
-  // The moving parts turn and grow around these points; MOVES says how.
+  // The moving parts turn and grow around these points; MOTION says how.
   '.sway{transform-box:fill-box;transform-origin:50% 100%}.hang{transform-box:fill-box;transform-origin:50% 0}',
   '.pop{transform-box:fill-box;transform-origin:50% 50%}',
   // claude_2's lines in the viewfinder: pale bars, amber from half, red from 80%; a spent window's frame blinks.
@@ -50,20 +50,29 @@ const CSS = [
   '.qa{fill:none;stroke:#c4302b;stroke-width:2.5}',
 ].join('') + fitRules()
 
-const SWAY = turnTo(0.6, 1.2, 0.6, 0)
-
-// REC blinks and the tracking band rolls down the footage while Claude works,
-// over the river, the haze and the leaves; a new marker pops, a new clip slides in.
-const MOVES: Moves = {
-  '.rec': { poses: ['opacity:.25', ''] },
-  '.band': { rest: 'opacity:0', poses: Array.from({ length: 12 }, (_, i) => `transform:translate(0,${i * 90}px)`) },
-  '.shimmer': { poses: moveTo([-9, 0], [-18, 0], [-26, 0], [-18, 0], [-9, 0], [0, 0]) },
-  '.haze': { poses: moveTo([4, 0], [8, 0], [12, 0], [16, 0], [12, 0], [8, 0], [4, 0], [0, 0]) },
-  '.sway': { poses: SWAY },
-  '.sway2': { poses: later(SWAY, 2) },
-  '.hang': { poses: later(SWAY, 1) },
-  '.pop': { fresh: 'transform:scale(1.2)' },
-  '.slide': { fresh: 'transform:translate(24px,0)' },
+// REC pulses and the tracking band rolls down the footage, over the river, the
+// haze and the leaves; a new marker pops, a new clip slides in.
+const MOTION: Motion = {
+  frames: {
+    rec: '0%,100%{opacity:1}50%{opacity:.25}',
+    track: '0%{transform:translate(0,-80px)}100%{transform:translate(0,1080px)}',
+    shimmer: '0%,100%{transform:translate(0,0)}50%{transform:translate(-26px,0)}',
+    haze: '0%,100%{transform:translate(0,0)}50%{transform:translate(24px,0)}',
+    sway: '0%,100%{transform:rotate(0deg)}50%{transform:rotate(1.2deg)}',
+    pop: '0%{transform:scale(0)}70%{transform:scale(1.2)}100%{transform:scale(1)}',
+    slide: '0%{transform:translate(40px,0);opacity:0}100%{transform:translate(0,0);opacity:1}',
+  },
+  parts: {
+    '.rec': { frames: 'rec', seconds: 1.6 },
+    '.band': { frames: 'track', seconds: 11, easing: 'linear', rest: 'transform:translate(0,-80px)' },
+    '.shimmer': { frames: 'shimmer', seconds: 7 },
+    '.haze': { frames: 'haze', seconds: 30 },
+    '.sway': { frames: 'sway', seconds: 7 },
+    '.sway2': { frames: 'sway', seconds: 9, ahead: 3 },
+    '.hang': { frames: 'sway', seconds: 8 },
+    '.pop': { frames: 'pop', seconds: 0.5, easing: 'ease-out', isOnce: true },
+    '.slide': { frames: 'slide', seconds: 0.6, easing: 'ease-out', isOnce: true },
+  },
 }
 
 // ---------------------------------------------------------------- the jungle
@@ -392,7 +401,7 @@ export function jungleScene(progress: SessionProgress): string {
 
   return (
     `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${W} ${H}" preserveAspectRatio="xMidYMid slice">` +
-    `<style>${CSS}${poseRules(MOVES, progress.pose)}</style>` +
+    `<style>${CSS}${motionRules(MOTION, progress.clock)}</style>` +
     defs + footage + viewfinder +
     '</svg>'
   )

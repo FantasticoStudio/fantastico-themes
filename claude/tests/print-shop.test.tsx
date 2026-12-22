@@ -1,10 +1,10 @@
 import { expect, mock, test } from 'claude-code/testing'
 import type { On } from 'claude-code'
 
-import type { SessionProgress } from '../types'
+import type { SceneClock, SessionProgress } from '../types'
 import { WAVE, spaceScene } from '../hooks/black-paradox'
 import { GNOMES, PILE_SIZE, findOf, gardenScene } from '../hooks/odd-rock-out'
-import { BEAT_MS, THEMES, chosenTheme, matchTheme, saveChoice } from '../hooks/register'
+import { REDRAW_MS, THEMES, chosenTheme, idOf, matchTheme, saveChoice } from '../hooks/register'
 import { FLOOR_SORTS, POSTER_COUNT, STICK_SIZE } from '../hooks/what-da-font'
 
 /** Records the last value the mod wrote under each state key, then lets the kit store it. */
@@ -22,6 +22,8 @@ function watchState(on: On): Map<string, unknown> {
 }
 
 const EMPTY: SessionProgress = { turnCalls: [], prints: [], calls: 0, turnsDone: 0, clicks: 0, turnCount: 0, busy: false }
+/** The scene has been moving for a while, and something just happened. */
+const CLOCK: SceneClock = { at: 100, since: 0 }
 const FULL: SessionProgress = {
   turnCalls: Array.from({ length: STICK_SIZE }, () => 'W'),
   prints: Array.from({ length: POSTER_COUNT }, () => 'WMWMWMWMWM'),
@@ -39,7 +41,7 @@ const FULL: SessionProgress = {
 
 test('every scene, empty or full, stays under the size limit and pure vector', async () => {
   for (const theme of THEMES) {
-    for (const progress of [EMPTY, FULL]) {
+    for (const progress of [EMPTY, FULL, { ...FULL, clock: CLOCK }, theme.still]) {
       const svg = theme.scene(progress)
 
       expect(svg.length < 131072).toBe(true)
@@ -52,25 +54,31 @@ test('every scene, empty or full, stays under the size limit and pure vector', a
 })
 
 test('a word of the name is enough to pick a theme', async () => {
-  const idOf = (words: string): string | undefined => {
-    const found = matchTheme(words)
+  const named = (words: string): string | undefined => {
+    const found = matchTheme(words, THEMES[1])
 
-    return typeof found === 'string' ? found : found?.id
+    return typeof found === 'string' || found === undefined ? found : idOf(found)
   }
 
-  expect(idOf('odd')).toBe('odd-rock-out')
-  expect(idOf('green')).toBe('green-inferno')
-  expect(idOf('inferno')).toBe('green-inferno')
-  expect(idOf('font')).toBe('what-da-font')
-  expect(idOf('What Da Font')).toBe('what-da-font')
-  expect(idOf('what_da_font')).toBe('what-da-font')
-  expect(idOf('paradox')).toBe('black-paradox')
-  expect(idOf('black')).toBe('black-paradox')
-  expect(idOf('scratch')).toBe('scratcher')
-  expect(idOf('simulator')).toBe('scratcher')
-  expect(idOf('off')).toBe('off')
-  expect(idOf('')).toBe(undefined)
-  expect(idOf('zebra')).toBe(undefined)
+  expect(named('odd')).toBe('odd-rock-out')
+  expect(named('green')).toBe('green-inferno')
+  expect(named('inferno')).toBe('green-inferno')
+  expect(named('font')).toBe('what-da-font')
+  expect(named('What Da Font')).toBe('what-da-font')
+  expect(named('what_da_font')).toBe('what-da-font')
+  expect(named('paradox')).toBe('black-paradox')
+  expect(named('black')).toBe('black-paradox')
+  expect(named('scratch')).toBe('scratcher')
+  expect(named('simulator')).toBe('scratcher')
+  expect(named('off')).toBe('off')
+  expect(named('')).toBe(undefined)
+  expect(named('zebra')).toBe(undefined)
+  // The static version is the same words, then "static"; alone, it is the theme that is on.
+  expect(named('paradox static')).toBe('black-paradox-static')
+  expect(named('black-paradox-static')).toBe('black-paradox-static')
+  expect(named('What Da Font Static')).toBe('what-da-font-static')
+  expect(named('static')).toBe('odd-rock-out-static')
+  expect(named('zebra static')).toBe(undefined)
 })
 
 test('no theme paints a look the desktop refuses', async () => {
@@ -118,65 +126,88 @@ test("a subagent's turn end finishes nothing", async ($, on) => {
   expect(state.has('prints')).toBe(false)
 })
 
-test('no scene holds an animation, at rest or in any pose', async () => {
+test('a static scene holds no animation at all', async () => {
   // One CSS or SMIL animation, even a stepped one, makes the desktop app redraw
   // the window at every frame: scene-kit.ts says what it costs.
   for (const theme of THEMES) {
-    for (const progress of [EMPTY, FULL]) {
-      for (let pose = 0; pose < 30; pose++) {
-        const moving = theme.scene({ ...progress, pose }).match(/animation|@keyframes|transition|<animate|<set\b/g)
-        expect(moving === null ? '' : `${theme.id} in pose ${pose}: ${moving[0]}`).toBe('')
-      }
+    for (const progress of [EMPTY, FULL, theme.still]) {
+      const moving = theme.scene(progress).match(/animation|@keyframes|transition|<animate|<set\b/g)
+      expect(moving === null ? '' : `${theme.id}: ${moving[0]}`).toBe('')
     }
   }
 })
 
-test('every scene moves from pose to pose', async () => {
+test('an animated scene moves, and names no keyframes it lacks', async () => {
   for (const theme of THEMES) {
-    const poses = [2, 3, 4, 5].map(pose => theme.scene({ ...EMPTY, busy: true, turnCount: 1, turnCalls: ['R'], pose }))
-    expect(`${theme.id} ${poses.filter((svg, i) => i > 0 && svg !== poses[i - 1]).length}`).toBe(`${theme.id} 3`)
+    const svg = theme.scene({ ...FULL, clock: CLOCK })
+    const played = [...svg.matchAll(/animation:(\w+) /g)].map(match => match[1])
+
+    expect(played.length > 5).toBe(true)
+    expect(played.filter(name => !svg.includes(`@keyframes ${name}{`))).toEqual([])
   }
 })
 
-test('the scene moves on once a beat while Claude works, then comes to rest', async ($, on) => {
+test('a scene drawn again carries on from where it was', async () => {
+  const styleOf = (clock: SceneClock, selector: string): string => spaceScene({ ...EMPTY, clock }).split(`${selector}{`)[1]?.split('}')[0] ?? ''
+
+  // The ships bob every 3 seconds: 10 seconds in, they are 1 second into the round.
+  expect(styleOf({ at: 0, since: 0 }, '.bob')).toBe('animation:bob 3s ease-in-out 0s infinite')
+  expect(styleOf({ at: 10, since: 0 }, '.bob')).toBe('animation:bob 3s ease-in-out -1s infinite')
+  // The explosion plays with the news, and is over in a drawing made for something else.
+  expect(styleOf({ at: 10, since: 0 }, '.boom')).toBe('opacity:0;animation:boom 0.9s ease-out 0s 1 both')
+  expect(styleOf({ at: 10, since: 4 }, '.boom')).toBe('opacity:0;animation:boom 0.9s ease-out -4s 1 both')
+})
+
+test('the animated scene is drawn once for all that happens within REDRAW_MS, the static one never', async ($, on) => {
   const clock = mock.clock(on, { now: 0 })
-  const state = watchState(on)
   on('turn.start', ($, e) => ({ turnId: e.turnId }))
+  on('tool.call', () => ({ result: {} }))
   on('turn.complete', () => ({ text: '' }))
-  const drawn = async (surface: 'desktop' | 'mobile'): Promise<string> => {
-    const ui = await $.ui.mount({
-      plugin: 'fantastico-themes',
-      component: 'Backdrop',
-      surface,
-      props: { scene: 'black-paradox', plugin: 'fantastico-themes', glass: false },
-    })
+  let writes = 0
+  let shown: SessionProgress | undefined
+  on('state.set', async ($, e, next) => {
+    if (String(e.key) === 'drawn') {
+      writes++
+      shown = (e.value as unknown as { value: SessionProgress }).value
+    }
+
+    return next(e)
+  })
+  const drawn = async (scene: string): Promise<string> => {
+    const ui = await $.ui.mount({ plugin: 'fantastico-themes', component: 'Backdrop', surface: 'desktop', props: { scene, plugin: 'fantastico-themes', glass: false } })
     const svg = await ui.find({ type: 'Svg' })
     await ui.unmount()
 
     return String(svg?.props.source)
   }
-  const rest = await drawn('desktop')
+  const still = await drawn('black-paradox-static')
 
+  await clock.advance(REDRAW_MS * 2)
   await $.turn.start({ text: 'go', turnId: 't1' })
-  const started = await drawn('desktop')
-  await clock.advance(BEAT_MS)
-  const second = await drawn('desktop')
-  await clock.advance(BEAT_MS)
-  const third = await drawn('desktop')
-  expect(state.get('pose')).toBe(3)
-  expect(new Set([rest, started, second, third]).size).toBe(4)
-  // A phone gets one drawing for the whole turn.
-  const phone = await drawn('mobile')
-  await clock.advance(BEAT_MS)
-  expect((await drawn('mobile')) === phone).toBe(true)
+  expect(writes).toBe(1)
+  expect(shown?.busy).toBe(true)
+  const started = await drawn('black-paradox')
 
+  // Three calls at once: one more drawing, when its time comes, with all three.
+  for (const path of ['a', 'b', 'c']) {
+    await $.tool.call({ tool: 'Read', file_path: path })
+  }
+  expect(writes).toBe(1)
+  await clock.advance(REDRAW_MS)
+  expect(writes).toBe(2)
+  expect(shown?.turnCount).toBe(3)
+  expect(shown?.clock?.since).toBe(0)
+  expect((await drawn('black-paradox')) === started).toBe(false)
+
+  // The end of the turn stops the fire, and then nothing is drawn again.
   await $.turn.complete({ answer: 'done', durationMs: 10, isAborted: true, turnId: 't1', reason: 'aborted' })
-  await clock.advance(BEAT_MS)
-  expect(state.get('pose')).toBe(0)
-  state.delete('pose')
-  expect((await drawn('desktop')) === rest).toBe(true)
-  await clock.advance(BEAT_MS * 5)
-  expect(state.has('pose')).toBe(false)
+  await clock.advance(REDRAW_MS)
+  expect(shown?.busy).toBe(false)
+  expect(writes).toBe(3)
+  await clock.advance(REDRAW_MS * 10)
+  expect(writes).toBe(3)
+
+  expect((await drawn('black-paradox-static')) === still).toBe(true)
 })
 
 test('the car fires for the whole turn, and each tool call downs a ship', async () => {
