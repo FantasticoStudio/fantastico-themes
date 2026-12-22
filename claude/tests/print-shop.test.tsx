@@ -118,19 +118,45 @@ test("a subagent's turn end finishes nothing", async ($, on) => {
   expect(state.has('prints')).toBe(false)
 })
 
-test('the space scene moves in steps on one quarter-second grid, so it is not redrawn at every frame', async () => {
-  const css = spaceScene({ ...EMPTY, busy: true }).split('<style>')[1]?.split('</style>')[0] ?? ''
-  const endless = css.match(/animation:[^;}]*infinite/g) ?? []
+test('every scene moves in steps on one quarter-second grid, so none is redrawn at every frame', async () => {
   const onGrid = (seconds: number): boolean => Number.isInteger(Math.abs(seconds) / 0.25)
-  const times = [
-    ...endless.map(rule => rule.match(/ (\d*\.?\d+)(m?s) /)),
-    ...[...css.matchAll(/animation-(?:duration|delay):(-?\d*\.?\d+)(m?s)/g)],
-  ].map(match => Number(match?.[1]) / (match?.[2] === 'ms' ? 1000 : 1))
 
-  // The ships, the flame, the shot (five parts) and the gauge's blinking frame.
-  expect(endless.length).toBe(8)
-  expect(endless.filter(rule => !/step/.test(rule))).toEqual([])
-  expect(times.filter(seconds => !onGrid(seconds))).toEqual([])
+  for (const theme of THEMES) {
+    const css = [...theme.scene({ ...EMPTY, busy: true, turnCount: 1, turnCalls: ['R'] }).matchAll(/<style>(.*?)<\/style>/gs)].map(match => match[1]).join('')
+    const endless = css.match(/animation:[^;}]*infinite/g) ?? []
+    const times = [
+      ...endless.map(rule => rule.match(/ (\d*\.?\d+)(m?s) /)),
+      ...[...css.matchAll(/animation-(?:duration|delay):(-?\d*\.?\d+)(m?s)/g)],
+    ].map(match => Number(match?.[1]) / (match?.[2] === 'ms' ? 1000 : 1))
+
+    // How long each step of `steps(n)` holds: n counts between two keyframes,
+    // not over the whole loop. A rule with no name of its own varies the last one.
+    const keyframes = new Map([...css.matchAll(/@keyframes ([\w-]+)\{((?:[^{}]*\{[^{}]*\})+)\}/g)].map(match => [match[1], match[2] ?? '']))
+    const holds: string[] = []
+    let last = { name: '', seconds: 0, steps: 0 }
+    for (const [, body = ''] of css.replace(/@keyframes [\w-]+\{(?:[^{}]*\{[^{}]*\})+\}/g, '').matchAll(/\{([^{}]*)\}/g)) {
+      const base = body.match(/animation:([\w-]+) (\d*\.?\d+)s steps\((\d+)\) infinite/)
+      if (base) last = { name: base[1] ?? '', seconds: Number(base[2]), steps: Number(base[3]) }
+      else if (/animation:/.test(body)) last = { name: '', seconds: 0, steps: 0 }
+      else if (!/animation-duration/.test(body)) continue
+      const seconds = Number(body.match(/animation-duration:(\d*\.?\d+)s/)?.[1] ?? last.seconds)
+      const steps = Number(body.match(/animation-timing-function:steps\((\d+)\)/)?.[1] ?? last.steps)
+      const marks = [...(keyframes.get(last.name) ?? '').matchAll(/([\d.%,]+)\{([^{}]*)\}/g)]
+        .flatMap(([, at = '', style = '']) => at.split(',').map(mark => ({ at: Number.parseFloat(mark), steps: Number(style.match(/steps\((\d+)\)/)?.[1] ?? steps) })))
+        .sort((a, b) => a.at - b.at)
+      marks.slice(1).forEach((mark, i) => {
+        const from = marks[i] ?? mark
+        const quarters = (((mark.at - from.at) / 100) * seconds * 4) / from.steps
+        if (Math.abs(quarters - Math.round(quarters)) > 1e-6) holds.push(`${theme.id}: ${last.name} ${seconds}s steps(${from.steps}) from ${from.at}%`)
+      })
+    }
+
+    expect(holds).toEqual([])
+    // Every scene moves; none of what moves for ever moves smoothly.
+    expect(endless.length > 1).toBe(true)
+    expect(endless.filter(rule => !/step/.test(rule)).map(rule => `${theme.id}: ${rule}`)).toEqual([])
+    expect(times.filter(seconds => !onGrid(seconds)).map(seconds => `${theme.id}: ${seconds}s`)).toEqual([])
+  }
 })
 
 test('the car fires for the whole turn, and each tool call downs a ship', async () => {

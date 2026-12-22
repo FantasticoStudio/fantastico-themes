@@ -41,13 +41,16 @@ const CSS = [
   '.ui{fill:#e8e4d8}.red{fill:#c4302b}.dark{fill:#140c12}.mark{fill:none;stroke:#e8e4d8;stroke-width:3;stroke-dasharray:4 3}',
   '.thumb0{fill:#2f4b32}.thumb1{fill:#567a50}.thumb2{fill:#2c5a61}.thumb3{fill:#77745c}',
   '.pack{fill:#7a5a2e}.packd{fill:#5a4020}.brass{fill:#b8913c}.tape{fill:#1b1b1b}.tapel{fill:#d8d2bf}.map{fill:#cfc39c}.mapl{fill:none;stroke:#8a3a2a;stroke-width:1.5}',
-  '@keyframes rec{0%,100%{opacity:1}50%{opacity:.25}}.rec{animation:rec 1.6s ease-in-out infinite}',
-  '@keyframes track{0%{transform:translate(0,-80px)}100%{transform:translate(0,1080px)}}.band{animation:track 11s linear infinite}',
-  '@keyframes shimmer{0%,100%{transform:translate(0,0)}50%{transform:translate(-26px,0)}}.shimmer{animation:shimmer 7s ease-in-out infinite}',
-  '@keyframes haze{0%,100%{transform:translate(0,0)}50%{transform:translate(24px,0)}}.haze{animation:haze 30s ease-in-out infinite}',
+  // Motion goes in steps on a shared quarter-second grid, so the scene is not
+  // redrawn at every frame (black-paradox-scene.ts says why): keep lengths and
+  // delays multiples of .25s. Wide, slow parts step once or twice a second.
+  '@keyframes rec{0%,100%{opacity:1}50%{opacity:.25}}.rec{animation:rec 2s steps(2) infinite}',
+  '@keyframes track{0%{transform:translate(0,-80px)}100%{transform:translate(0,1080px)}}.band{animation:track 11s steps(44) infinite}',
+  '@keyframes shimmer{0%,100%{transform:translate(0,0)}50%{transform:translate(-26px,0)}}.shimmer{animation:shimmer 7s steps(7) infinite}',
+  '@keyframes haze{0%,100%{transform:translate(0,0)}50%{transform:translate(24px,0)}}.haze{animation:haze 30s steps(15) infinite}',
   '@keyframes sway{0%,100%{transform:rotate(0deg)}50%{transform:rotate(1.2deg)}}',
-  '.sway{transform-box:fill-box;transform-origin:50% 100%;animation:sway 7s ease-in-out infinite}.sway2{animation-duration:9s;animation-delay:-3s}',
-  '.hang{transform-box:fill-box;transform-origin:50% 0;animation:sway 8s ease-in-out infinite}',
+  '.sway{transform-box:fill-box;transform-origin:50% 100%;animation:sway 7s steps(7) infinite}.sway2{animation-duration:9s;animation-timing-function:steps(9);animation-delay:-3s}',
+  '.hang{transform-box:fill-box;transform-origin:50% 0;animation:sway 8s steps(8) infinite}',
   '@keyframes pop{0%{transform:scale(0)}70%{transform:scale(1.2)}100%{transform:scale(1)}}',
   '.pop{transform-box:fill-box;transform-origin:50% 50%;animation:pop .5s ease-out 1 both}',
   '@keyframes slide{0%{transform:translate(40px,0);opacity:0}100%{transform:translate(0,0);opacity:1}}.slide{animation:slide .6s ease-out 1 both}',

@@ -242,12 +242,15 @@ const CSS = [
   '.g1{stop-opacity:.6}.g2{stop-opacity:.22}.badge{fill:#5c1e18}',
   '.day{display:none}.night{display:inline}',
   '}',
-  '@keyframes sway{0%,100%{transform:rotate(0deg)}30%{transform:rotate(1.2deg)}70%{transform:rotate(-1.2deg)}}',
-  '.sway{transform-box:fill-box;transform-origin:50% 0;animation:sway 9s ease-in-out infinite}',
-  '.d1{animation-duration:11s;animation-delay:-3s}.d2{animation-duration:13s;animation-delay:-6s}.d3{animation-duration:10s;animation-delay:-8s}',
+  // Motion goes in steps on a shared quarter-second grid, so the scene is not
+  // redrawn at every frame (black-paradox-scene.ts says why): keep lengths and
+  // delays multiples of .25s. Wide, slow parts step once or twice a second.
+  '@keyframes sway{0%,100%{transform:rotate(0deg)}30%{transform:rotate(1.2deg);animation-timing-function:steps(8)}70%{transform:rotate(-1.2deg)}}',
+  '.sway{transform-box:fill-box;transform-origin:50% 0;animation:sway 10s steps(6) infinite}',
+  '.d1{animation-duration:15s;animation-delay:-3s}.d2{animation-duration:15s;animation-delay:-7.5s}.d3{animation-delay:-8s}',
   '@keyframes drift{0%,100%{transform:translate(0,0)}50%{transform:translate(8px,-18px)}}',
-  '.mote{animation:drift 26s ease-in-out infinite}.m1{animation-duration:31s;animation-delay:-9s}.m2{animation-duration:23s;animation-delay:-15s}',
-  '@keyframes breathe{0%,100%{opacity:.88}50%{opacity:1}}.glow{animation:breathe 8s ease-in-out infinite}',
+  '.mote{animation:drift 26s steps(13) infinite}.m1{animation-duration:30s;animation-timing-function:steps(15);animation-delay:-9s}.m2{animation-duration:24s;animation-timing-function:steps(12);animation-delay:-15s}',
+  '@keyframes breathe{0%,100%{opacity:.88}50%{opacity:1}}.glow{animation:breathe 8s steps(8) infinite}',
   '@keyframes drop{0%{transform:translate(0,-34px);opacity:0}60%{opacity:1}100%{transform:translate(0,0);opacity:1}}',
   '.drop{animation:drop .7s cubic-bezier(.2,.8,.3,1) 1 both}',
   '@keyframes unroll{0%{transform:scale(1,0)}100%{transform:scale(1,1)}}',

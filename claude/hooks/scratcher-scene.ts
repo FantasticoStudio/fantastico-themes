@@ -137,11 +137,14 @@ const CSS = [
   '.day{display:none}.night{display:inline}',
   '}',
   '.grain{fill:url(#grain)}',
-  '@keyframes lit{0%,100%{opacity:.75}50%{opacity:1}}.lit{animation:lit 2.6s ease-in-out infinite}.l2{animation-delay:-.9s}.l3{animation-delay:-1.7s}',
+  // Motion goes in steps on a shared quarter-second grid, so the scene is not
+  // redrawn at every frame (black-paradox-scene.ts says why): keep lengths and
+  // delays multiples of .25s. Wide, slow parts step once or twice a second.
+  '@keyframes lit{0%,100%{opacity:.75}50%{opacity:1}}.lit{animation:lit 3s steps(6) infinite}.l2{animation-delay:-1s}.l3{animation-delay:-2s}',
   '@keyframes sway{0%,100%{transform:rotate(0deg)}50%{transform:rotate(1.4deg)}}',
-  '.sway{transform-box:fill-box;transform-origin:50% 0;animation:sway 5s ease-in-out infinite}.s2{animation-duration:6.2s;animation-delay:-2s}',
+  '.sway{transform-box:fill-box;transform-origin:50% 0;animation:sway 5s steps(10) infinite}.s2{animation-duration:6s;animation-timing-function:steps(12);animation-delay:-2s}',
   '@keyframes scratch{0%{opacity:1}100%{opacity:0}}.scratch{opacity:0;animation:scratch .7s ease-in 1 both}',
-  '@keyframes rub{0%,100%{transform:translate(0,0)}50%{transform:translate(-9px,-4px)}}.rub{animation:rub .9s ease-in-out infinite}',
+  '@keyframes rub{0%,100%{transform:translate(0,0)}50%{transform:translate(-9px,-4px)}}.rub{animation:rub 1s steps(2) infinite}',
   '@keyframes print{0%{transform:translate(0,-14px);opacity:0}100%{transform:translate(0,0);opacity:1}}.print{animation:print .6s ease-out 1 both}',
   '@keyframes pop{0%{transform:scale(0)}70%{transform:scale(1.2)}100%{transform:scale(1)}}',
   '.pop{transform-box:fill-box;transform-origin:50% 50%;animation:pop .5s ease-out 1 both}',
