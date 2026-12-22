@@ -39,6 +39,59 @@ export function seeded(seed: number): () => number {
   }
 }
 
+// ---------------------------------------------------------------- poses
+
+/**
+ * What a moving part looks like in each pose, as CSS declarations. The scenes
+ * hold no CSS animation, not even a stepped one: a single one makes the desktop
+ * app redraw the window at every frame of the screen, which cost 9% of a GPU
+ * and a CPU core for as long as the scene was in view. A scene is a still
+ * drawing instead, and the mod draws the next one once a beat while Claude works.
+ */
+export type Move = {
+  /** At rest, while nothing happens (pose 0); the markup as it stands when left out. */
+  rest?: string
+  /** For one beat after something happened (pose 1): a tool call, the end of a turn, a click. */
+  fresh?: string
+  /** While Claude works (pose 2 and on), one after the other, then again from the first. */
+  poses?: readonly string[]
+}
+
+/** The moving parts of a scene by CSS selector; a later one wins over an earlier. */
+export type Moves = Readonly<Record<string, Move>>
+
+/** The pose that shows what just happened. */
+export const FRESH = 1
+
+/** The frame of a spent usage window blinks in every scene while Claude works. */
+const SHARED_MOVES: Moves = { '.qblink': { poses: ['opacity:.25', ''] } }
+
+/** The CSS that puts a scene's moving parts in one pose. */
+export function poseRules(moves: Moves, pose = 0): string {
+  return Object.entries({ ...moves, ...SHARED_MOVES })
+    .map(([selector, { rest = '', fresh = rest, poses = [] }]) => {
+      const rule = pose < FRESH ? rest : pose === FRESH ? fresh : (poses[(pose - FRESH - 1) % poses.length] ?? rest)
+
+      return rule === '' ? '' : `${selector}{${rule}}`
+    })
+    .join('')
+}
+
+/** The same poses, started `by` beats later, so that two parts don't move as one. */
+export function later(poses: readonly string[], by: number): string[] {
+  return poses.map((_, i) => poses[(i + by) % poses.length] ?? '')
+}
+
+/** Poses that move a part to each point in turn. */
+export function moveTo(...points: readonly (readonly [number, number])[]): string[] {
+  return points.map(([x, y]) => `transform:translate(${x}px,${y}px)`)
+}
+
+/** Poses that turn a part to each angle in turn. */
+export function turnTo(...degrees: readonly number[]): string[] {
+  return degrees.map(angle => `transform:rotate(${angle}deg)`)
+}
+
 const NARROW: readonly (readonly [number, number])[] = [
   [3, 2], [7, 5], [13, 10], [6, 5], [11, 10], [1, 1], [9, 10], [4, 5], [7, 10], [3, 5], [1, 2],
 ]

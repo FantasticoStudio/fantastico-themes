@@ -1,10 +1,10 @@
-import { expect, test } from 'claude-code/testing'
+import { expect, mock, test } from 'claude-code/testing'
 import type { On } from 'claude-code'
 
 import type { SessionProgress } from '../types'
 import { WAVE, spaceScene } from '../hooks/black-paradox'
 import { GNOMES, PILE_SIZE, findOf, gardenScene } from '../hooks/odd-rock-out'
-import { THEMES, chosenTheme, matchTheme, saveChoice } from '../hooks/register'
+import { BEAT_MS, THEMES, chosenTheme, matchTheme, saveChoice } from '../hooks/register'
 import { FLOOR_SORTS, POSTER_COUNT, STICK_SIZE } from '../hooks/what-da-font'
 
 /** Records the last value the mod wrote under each state key, then lets the kit store it. */
@@ -118,45 +118,65 @@ test("a subagent's turn end finishes nothing", async ($, on) => {
   expect(state.has('prints')).toBe(false)
 })
 
-test('every scene moves in steps on one quarter-second grid, so none is redrawn at every frame', async () => {
-  const onGrid = (seconds: number): boolean => Number.isInteger(Math.abs(seconds) / 0.25)
-
+test('no scene holds an animation, at rest or in any pose', async () => {
+  // One CSS or SMIL animation, even a stepped one, makes the desktop app redraw
+  // the window at every frame: scene-kit.ts says what it costs.
   for (const theme of THEMES) {
-    const css = [...theme.scene({ ...EMPTY, busy: true, turnCount: 1, turnCalls: ['R'] }).matchAll(/<style>(.*?)<\/style>/gs)].map(match => match[1]).join('')
-    const endless = css.match(/animation:[^;}]*infinite/g) ?? []
-    const times = [
-      ...endless.map(rule => rule.match(/ (\d*\.?\d+)(m?s) /)),
-      ...[...css.matchAll(/animation-(?:duration|delay):(-?\d*\.?\d+)(m?s)/g)],
-    ].map(match => Number(match?.[1]) / (match?.[2] === 'ms' ? 1000 : 1))
-
-    // How long each step of `steps(n)` holds: n counts between two keyframes,
-    // not over the whole loop. A rule with no name of its own varies the last one.
-    const keyframes = new Map([...css.matchAll(/@keyframes ([\w-]+)\{((?:[^{}]*\{[^{}]*\})+)\}/g)].map(match => [match[1], match[2] ?? '']))
-    const holds: string[] = []
-    let last = { name: '', seconds: 0, steps: 0 }
-    for (const [, body = ''] of css.replace(/@keyframes [\w-]+\{(?:[^{}]*\{[^{}]*\})+\}/g, '').matchAll(/\{([^{}]*)\}/g)) {
-      const base = body.match(/animation:([\w-]+) (\d*\.?\d+)s steps\((\d+)\) infinite/)
-      if (base) last = { name: base[1] ?? '', seconds: Number(base[2]), steps: Number(base[3]) }
-      else if (/animation:/.test(body)) last = { name: '', seconds: 0, steps: 0 }
-      else if (!/animation-duration/.test(body)) continue
-      const seconds = Number(body.match(/animation-duration:(\d*\.?\d+)s/)?.[1] ?? last.seconds)
-      const steps = Number(body.match(/animation-timing-function:steps\((\d+)\)/)?.[1] ?? last.steps)
-      const marks = [...(keyframes.get(last.name) ?? '').matchAll(/([\d.%,]+)\{([^{}]*)\}/g)]
-        .flatMap(([, at = '', style = '']) => at.split(',').map(mark => ({ at: Number.parseFloat(mark), steps: Number(style.match(/steps\((\d+)\)/)?.[1] ?? steps) })))
-        .sort((a, b) => a.at - b.at)
-      marks.slice(1).forEach((mark, i) => {
-        const from = marks[i] ?? mark
-        const quarters = (((mark.at - from.at) / 100) * seconds * 4) / from.steps
-        if (Math.abs(quarters - Math.round(quarters)) > 1e-6) holds.push(`${theme.id}: ${last.name} ${seconds}s steps(${from.steps}) from ${from.at}%`)
-      })
+    for (const progress of [EMPTY, FULL]) {
+      for (let pose = 0; pose < 30; pose++) {
+        const moving = theme.scene({ ...progress, pose }).match(/animation|@keyframes|transition|<animate|<set\b/g)
+        expect(moving === null ? '' : `${theme.id} in pose ${pose}: ${moving[0]}`).toBe('')
+      }
     }
-
-    expect(holds).toEqual([])
-    // Every scene moves; none of what moves for ever moves smoothly.
-    expect(endless.length > 1).toBe(true)
-    expect(endless.filter(rule => !/step/.test(rule)).map(rule => `${theme.id}: ${rule}`)).toEqual([])
-    expect(times.filter(seconds => !onGrid(seconds)).map(seconds => `${theme.id}: ${seconds}s`)).toEqual([])
   }
+})
+
+test('every scene moves from pose to pose', async () => {
+  for (const theme of THEMES) {
+    const poses = [2, 3, 4, 5].map(pose => theme.scene({ ...EMPTY, busy: true, turnCount: 1, turnCalls: ['R'], pose }))
+    expect(`${theme.id} ${poses.filter((svg, i) => i > 0 && svg !== poses[i - 1]).length}`).toBe(`${theme.id} 3`)
+  }
+})
+
+test('the scene moves on once a beat while Claude works, then comes to rest', async ($, on) => {
+  const clock = mock.clock(on, { now: 0 })
+  const state = watchState(on)
+  on('turn.start', ($, e) => ({ turnId: e.turnId }))
+  on('turn.complete', () => ({ text: '' }))
+  const drawn = async (surface: 'desktop' | 'mobile'): Promise<string> => {
+    const ui = await $.ui.mount({
+      plugin: 'fantastico-themes',
+      component: 'Backdrop',
+      surface,
+      props: { scene: 'black-paradox', plugin: 'fantastico-themes', glass: false },
+    })
+    const svg = await ui.find({ type: 'Svg' })
+    await ui.unmount()
+
+    return String(svg?.props.source)
+  }
+  const rest = await drawn('desktop')
+
+  await $.turn.start({ text: 'go', turnId: 't1' })
+  const started = await drawn('desktop')
+  await clock.advance(BEAT_MS)
+  const second = await drawn('desktop')
+  await clock.advance(BEAT_MS)
+  const third = await drawn('desktop')
+  expect(state.get('pose')).toBe(3)
+  expect(new Set([rest, started, second, third]).size).toBe(4)
+  // A phone gets one drawing for the whole turn.
+  const phone = await drawn('mobile')
+  await clock.advance(BEAT_MS)
+  expect((await drawn('mobile')) === phone).toBe(true)
+
+  await $.turn.complete({ answer: 'done', durationMs: 10, isAborted: true, turnId: 't1', reason: 'aborted' })
+  await clock.advance(BEAT_MS)
+  expect(state.get('pose')).toBe(0)
+  state.delete('pose')
+  expect((await drawn('desktop')) === rest).toBe(true)
+  await clock.advance(BEAT_MS * 5)
+  expect(state.has('pose')).toBe(false)
 })
 
 test('the car fires for the whole turn, and each tool call downs a ship', async () => {

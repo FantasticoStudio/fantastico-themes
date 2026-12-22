@@ -7,7 +7,8 @@ import type { Claude2Gauge, SessionProgress } from '../types'
 import { letters, r, rowWidth } from './glyphs'
 import { claude2Gauge, strokeMeasure, strokeWrite } from './quota-gauge'
 import type { GaugeLook } from './quota-gauge'
-import { H, W, fitRules, seeded } from './scene-kit'
+import { H, W, fitRules, later, moveTo, poseRules, seeded, turnTo } from './scene-kit'
+import type { Moves } from './scene-kit'
 
 /** Gnomes hidden in the garden, one shown per click. */
 export const GNOMES = 5
@@ -178,33 +179,47 @@ const CSS = [
   '.hz1{stop-color:#24375f}.hz2{stop-color:#24375f;stop-opacity:.55}.hl{opacity:.04}',
   '.day{display:none}.night{display:inline}',
   '}',
-  // Motion goes in steps on a shared quarter-second grid, so the scene is not
-  // redrawn at every frame (black-paradox-scene.ts says why): keep lengths and
-  // delays multiples of .25s. Wide, slow parts step once or twice a second.
-  '@keyframes drift{0%,100%{transform:translate(0,0)}50%{transform:translate(14px,0)}}',
-  '.cloud{animation:drift 40s steps(20) infinite}.c2{animation-duration:52s;animation-timing-function:steps(26);animation-delay:-20s}.c3{animation-duration:46s;animation-timing-function:steps(23);animation-delay:-33s}',
-  '@keyframes tw{0%,100%{opacity:1}50%{opacity:.45}}.tw{animation:tw 5s steps(5) infinite}.tw2{animation-duration:7s;animation-timing-function:steps(7);animation-delay:-3s}',
-  '@keyframes bob{0%,100%{transform:translate(0,0)}50%{transform:translate(0,-8px)}}.bob{animation:bob 4s steps(8) infinite}',
-  '@keyframes paddle{0%,100%{transform:translate(0,0)}50%{transform:translate(0,-2px)}}.paddle{animation:paddle 3s steps(3) infinite}',
-  '@keyframes sway{0%,100%{transform:rotate(0deg)}50%{transform:rotate(.7deg)}}',
-  '.sway{transform-box:fill-box;transform-origin:50% 100%;animation:sway 8s steps(8) infinite}.sway2{animation-duration:10s;animation-timing-function:steps(10);animation-delay:-4s}',
-  '@keyframes flutter{0%,100%{transform:rotate(-3deg)}50%{transform:rotate(3deg)}}',
-  '.flutter{transform-box:fill-box;transform-origin:50% 0;animation:flutter 4s steps(8) infinite}',
-  '@keyframes glint{0%,100%{transform:scale(.7);opacity:.55}50%{transform:scale(1.1);opacity:1}}',
-  '.glint{transform-box:fill-box;transform-origin:50% 50%;animation:glint 3s steps(6) infinite}',
-  '@keyframes float{0%,100%{transform:translate(0,0);opacity:.35}50%{transform:translate(10px,-14px);opacity:1}}',
-  '.ff{animation:float 6s steps(12) infinite}.f2{animation-duration:8s;animation-timing-function:steps(16);animation-delay:-3s}.f3{animation-duration:7s;animation-timing-function:steps(14);animation-delay:-5s}',
-  '@keyframes drop{0%{transform:translate(0,-60px);opacity:0}70%{opacity:1}100%{transform:translate(0,0);opacity:1}}',
-  '.drop{animation:drop .8s cubic-bezier(.3,.7,.4,1) 1 both}',
-  '@keyframes pop{0%{transform:scale(0)}70%{transform:scale(1.15)}100%{transform:scale(1)}}',
-  '.pop{transform-box:fill-box;transform-origin:50% 100%;animation:pop .6s ease-out 1 both}',
+  // The moving parts turn and grow around these points; MOVES says how.
+  '.sway,.pop{transform-box:fill-box;transform-origin:50% 100%}.flutter{transform-box:fill-box;transform-origin:50% 0}',
+  '.glint{transform-box:fill-box;transform-origin:50% 50%}',
   // claude_2's chalkboard: white chalk, yellow from half, red from 80%; a spent window's frame blinks.
   '.qdim{opacity:.72}.qf{fill:none;stroke:#f2f0e8;stroke-width:1.3;opacity:.9}.qo{fill:#f2f0e8;opacity:.12}',
   '.qc0{fill:#f2f0e8;opacity:.9}.qc1{fill:#f2d66b}.qc2{fill:#f28a7a}',
   '.qy{fill:none;stroke:#f2d66b;stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round}',
   '.qr{fill:none;stroke:#f28a7a;stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round}',
-  '.qa{fill:none;stroke:#f28a7a;stroke-width:2}@keyframes qb{0%{opacity:1}50%{opacity:.25}}.qblink{animation:qb 1s step-end infinite}',
+  '.qa{fill:none;stroke:#f28a7a;stroke-width:2}',
 ].join('') + fitRules()
+
+const DRIFT = moveTo([2, 0], [4, 0], [6, 0], [8, 0], [6, 0], [4, 0], [2, 0], [0, 0])
+const TWINKLE = ['opacity:.75', 'opacity:.45', 'opacity:.75', '']
+const SWAY = turnTo(0.35, 0.7, 0.35, 0)
+const FLOAT = [
+  'transform:translate(3px,-5px);opacity:.6',
+  'transform:translate(7px,-10px);opacity:.85',
+  'transform:translate(10px,-14px)',
+  'transform:translate(5px,-7px);opacity:.5',
+]
+
+// Clouds, stars, trees, the drone, the kite, the duck and the fireflies; a new
+// pebble hangs over the pile for a beat, a new find pops up on the bench.
+const MOVES: Moves = {
+  '.cloud': { poses: DRIFT },
+  '.c2': { poses: later(DRIFT, 3) },
+  '.c3': { poses: later(DRIFT, 5) },
+  '.tw': { poses: TWINKLE },
+  '.tw2': { poses: later(TWINKLE, 2) },
+  '.bob': { poses: moveTo([0, -4], [0, -8], [0, -4], [0, 0]) },
+  '.paddle': { poses: moveTo([0, -2], [0, 0]) },
+  '.sway': { poses: SWAY },
+  '.sway2': { poses: later(SWAY, 2) },
+  '.flutter': { poses: turnTo(3, 0, -3, 0) },
+  '.glint': { poses: ['transform:scale(.7);opacity:.55', ''] },
+  '.ff': { poses: FLOAT },
+  '.f2': { poses: later(FLOAT, 1) },
+  '.f3': { poses: later(FLOAT, 2) },
+  '.drop': { fresh: 'transform:translate(0,-24px)' },
+  '.pop': { fresh: 'transform:scale(1.15)' },
+}
 
 // ---------------------------------------------------------------- shapes
 
@@ -789,7 +804,7 @@ export function gardenScene(progress: SessionProgress): string {
 
   return (
     `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${W} ${H}" preserveAspectRatio="xMidYMid slice">` +
-    `<style>${CSS}</style>` +
+    `<style>${CSS}${poseRules(MOVES, progress.pose)}</style>` +
     defs + base + leftBottom + rightTop + rightBottom +
     '</svg>'
   )

@@ -101,11 +101,15 @@ The back room of an Italian bar from *Scratcher Simulator*, a scratch-card rogue
 
 Claude's replies sit in the game's black description box; your messages are receipts.
 
+## Motion
+
+The scenes move while Claude works, one pose a second, and hold still the rest of the time. They hold no CSS animation: a single one, however small, makes the desktop app redraw the whole window at every frame, for about 9% of an RTX 5070 and a CPU core as long as the scene is in view. On a phone the scenes hold still.
+
 ## claude_2's usage limits
 
 Where claude_2's runs left a reading, every theme shows its limits in its own way: a proof pinned under the lamp in What Da Font, a chalkboard staked by Grandpa's bench in Odd Rock Out, lines of the viewfinder in Green Inferno, the HUD in Black Paradox, an LED board over the back room's doorway in Scratcher Simulator.
 
-- A segmented bar for the 5-hour window and one for the weekly window, with the share used and when each resets. The bars change color from half the window and again from 80%; a spent window's frame blinks. A window past its reset shows as empty.
+- A segmented bar for the 5-hour window and one for the weekly window, with the share used and when each resets. The bars change color from half the window and again from 80%; a spent window's frame blinks while Claude works. A window past its reset shows as empty.
 - The reading is the newest `rate_limit_event` that `claude2-run.ps1` (the claude2-monitor mod's script) logged in `%USERPROFILE%\.claude\claude2-runs`, checked every 30 seconds. "AS OF" says when it was taken: use of claude_2 by hand after that run is not in it.
 - Without that folder nothing is drawn, and nothing is reported.
 

@@ -5,7 +5,7 @@
 // theme draws them its own way. A click on the bare backdrop does something too.
 
 import { atom, read, update } from 'claude-code'
-import type { EngineInterface, Register, ThemeResult } from 'claude-code'
+import type { EngineInterface, Register, ThemeResult, Timer } from 'claude-code'
 
 import type { Claude2Gauge } from '../types'
 import { blackParadox } from './black-paradox'
@@ -14,8 +14,9 @@ import type { LogMemo } from './claude2-quota'
 import { glyphFor } from './glyphs'
 import { greenInferno } from './green-inferno'
 import { oddRockOut } from './odd-rock-out'
-import { scratcher } from './scratcher'
+import { FRESH } from './scene-kit'
 import type { Theme } from './scene-kit'
+import { scratcher } from './scratcher'
 import { whatDaFont } from './what-da-font'
 
 const COMMAND = 'fantastico'
@@ -25,6 +26,9 @@ const OFF = 'off'
 /** How many tool calls a turn keeps letters for, and how many finished turns are kept. */
 const TURN_LETTERS = 10
 const PRINTS_KEPT = 4
+
+/** How long a scene holds each pose while Claude works. */
+export const BEAT_MS = 1000
 
 /** The themes, in the order /fantastico lists them; the first is the default. */
 export const THEMES: readonly Theme[] = [whatDaFont, oddRockOut, greenInferno, blackParadox, scratcher]
@@ -43,6 +47,38 @@ const turnCount = atom({ plugin: 'fantastico-themes', key: 'turnCount' } as cons
 const busy = atom({ plugin: 'fantastico-themes', key: 'busy' } as const, false, { shape: 'busy-1' })
 const claude2 = atom({ plugin: 'fantastico-themes', key: 'claude2' } as const, null as Claude2Gauge | null, { shape: 'claude2-1' })
 
+/** The pose the scenes are drawn in: only a drawing that reads it is drawn again when it moves. */
+const pose = atom({ plugin: 'fantastico-themes', key: 'pose' } as const, 0, { shape: 'pose-1' })
+
+/** What moves the pose on, while Claude works. */
+let beat: Timer | undefined
+
+/**
+ * Something just happened: the scenes show it for one beat. Then they go from
+ * pose to pose for as long as Claude works, and come to rest.
+ */
+async function showFresh($: EngineInterface): Promise<void> {
+  beat?.cancel()
+  const own: Timer = $.clock.every(BEAT_MS, () => {
+    void nextPose($, own).catch(() => undefined)
+  })
+  beat = own
+  await update($, pose, () => FRESH)
+}
+
+async function nextPose($: EngineInterface, own: Timer): Promise<void> {
+  const isWorking = await read($, busy)
+
+  // Something newer happened meanwhile: its own beat goes on from there.
+  if (beat !== own) {
+    return
+  }
+  if (!isWorking) {
+    own.cancel()
+  }
+  await update($, pose, now => (isWorking ? now + 1 : 0))
+}
+
 /** Where claude2-run.ps1 logs claude_2's runs, once the session knows the home folder. */
 let runsDir: { dir: string; sep: string } | undefined
 const logMemo = new Map<string, LogMemo>()
@@ -51,7 +87,7 @@ let isPolling = false
 /**
  * Reads claude_2's newest limits from its run logs and keeps what the scenes
  * draw of them. It writes only when the drawing would change: each write
- * redraws the backdrop, which starts its animations again.
+ * redraws the backdrop.
  */
 export async function pollQuota($: EngineInterface): Promise<void> {
   if (runsDir === undefined || isPolling) {
@@ -200,6 +236,7 @@ export const register: Register = on => {
     await $.command.register({ name: commandFor(OFF), description: "Turn the Fantastico Studio theme off, back to the app's own look", immediate: true })
     // A session that closed mid-turn would otherwise come back still working.
     await update($, busy, () => false)
+    await update($, pose, () => 0)
     const theme = themeOf(await chosenTheme($))
 
     if (theme !== undefined) {
@@ -252,6 +289,7 @@ export const register: Register = on => {
   // The main loop's turn has begun: Claude is at work, before any tool call.
   on('turn.start', async ($, e, next) => {
     if (e.agentId === undefined) {
+      await showFresh($)
       await update($, busy, () => true)
     }
 
@@ -261,6 +299,7 @@ export const register: Register = on => {
   // Each tool call, from the main loop or a subagent, counts.
   on('tool.call', async ($, e, next) => {
     const letter = letterOf(String(e.tool))
+    await showFresh($)
     await update($, turnCount, count => count + 1)
     await update($, turnCalls, set => [...set, letter].slice(-TURN_LETTERS))
     await update($, calls, count => count + 1)
@@ -273,6 +312,7 @@ export const register: Register = on => {
     const result = await next(e)
 
     if (e.agentId === undefined) {
+      await showFresh($)
       await update($, busy, () => false)
       await update($, turnCount, () => 0)
       const set = await read($, turnCalls)
@@ -292,6 +332,7 @@ export const register: Register = on => {
     const theme = themeOf(e.scene)
 
     if (theme !== undefined && (await read($, clicks)) < theme.clickLimit) {
+      await showFresh($)
       await update($, clicks, count => count + 1)
 
       if ((await read($, clicks)) === theme.clickLimit) {
@@ -318,6 +359,8 @@ export const register: Register = on => {
       turnCount: await read($, turnCount),
       busy: await read($, busy),
       claude2: await read($, claude2),
+      // A phone would get the whole drawing again on every beat: there it holds still.
+      pose: e.surface === 'desktop' ? await read($, pose) : 0,
     })
 
     return <Svg source={source} alt={theme.alt} isInteractive />

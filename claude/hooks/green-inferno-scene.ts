@@ -9,7 +9,8 @@ import type { Claude2Gauge, SessionProgress } from '../types'
 import { r } from './glyphs'
 import { claude2Gauge, pixelMeasure, pixelWrite } from './quota-gauge'
 import type { GaugeLook } from './quota-gauge'
-import { H, W, bitmap, fitRules, pixelText, seeded } from './scene-kit'
+import { H, W, bitmap, fitRules, later, moveTo, pixelText, poseRules, seeded, turnTo } from './scene-kit'
+import type { Moves } from './scene-kit'
 
 /** Points of interest in a case, as in the game's counter. */
 export const EVIDENCE = 14
@@ -41,23 +42,29 @@ const CSS = [
   '.ui{fill:#e8e4d8}.red{fill:#c4302b}.dark{fill:#140c12}.mark{fill:none;stroke:#e8e4d8;stroke-width:3;stroke-dasharray:4 3}',
   '.thumb0{fill:#2f4b32}.thumb1{fill:#567a50}.thumb2{fill:#2c5a61}.thumb3{fill:#77745c}',
   '.pack{fill:#7a5a2e}.packd{fill:#5a4020}.brass{fill:#b8913c}.tape{fill:#1b1b1b}.tapel{fill:#d8d2bf}.map{fill:#cfc39c}.mapl{fill:none;stroke:#8a3a2a;stroke-width:1.5}',
-  // Motion goes in steps on a shared quarter-second grid, so the scene is not
-  // redrawn at every frame (black-paradox-scene.ts says why): keep lengths and
-  // delays multiples of .25s. Wide, slow parts step once or twice a second.
-  '@keyframes rec{0%,100%{opacity:1}50%{opacity:.25}}.rec{animation:rec 2s steps(2) infinite}',
-  '@keyframes track{0%{transform:translate(0,-80px)}100%{transform:translate(0,1080px)}}.band{animation:track 11s steps(44) infinite}',
-  '@keyframes shimmer{0%,100%{transform:translate(0,0)}50%{transform:translate(-26px,0)}}.shimmer{animation:shimmer 7s steps(7) infinite}',
-  '@keyframes haze{0%,100%{transform:translate(0,0)}50%{transform:translate(24px,0)}}.haze{animation:haze 30s steps(15) infinite}',
-  '@keyframes sway{0%,100%{transform:rotate(0deg)}50%{transform:rotate(1.2deg)}}',
-  '.sway{transform-box:fill-box;transform-origin:50% 100%;animation:sway 7s steps(7) infinite}.sway2{animation-duration:9s;animation-timing-function:steps(9);animation-delay:-3s}',
-  '.hang{transform-box:fill-box;transform-origin:50% 0;animation:sway 8s steps(8) infinite}',
-  '@keyframes pop{0%{transform:scale(0)}70%{transform:scale(1.2)}100%{transform:scale(1)}}',
-  '.pop{transform-box:fill-box;transform-origin:50% 50%;animation:pop .5s ease-out 1 both}',
-  '@keyframes slide{0%{transform:translate(40px,0);opacity:0}100%{transform:translate(0,0);opacity:1}}.slide{animation:slide .6s ease-out 1 both}',
+  // The moving parts turn and grow around these points; MOVES says how.
+  '.sway{transform-box:fill-box;transform-origin:50% 100%}.hang{transform-box:fill-box;transform-origin:50% 0}',
+  '.pop{transform-box:fill-box;transform-origin:50% 50%}',
   // claude_2's lines in the viewfinder: pale bars, amber from half, red from 80%; a spent window's frame blinks.
   '.qdim{opacity:.7}.qf{fill:none;stroke:#e8e4d8;stroke-width:2}.qo{fill:#e8e4d8;opacity:.14}.qam{fill:#e0b040}',
-  '.qa{fill:none;stroke:#c4302b;stroke-width:2.5}@keyframes qb{0%{opacity:1}50%{opacity:.25}}.qblink{animation:qb 1s step-end infinite}',
+  '.qa{fill:none;stroke:#c4302b;stroke-width:2.5}',
 ].join('') + fitRules()
+
+const SWAY = turnTo(0.6, 1.2, 0.6, 0)
+
+// REC blinks and the tracking band rolls down the footage while Claude works,
+// over the river, the haze and the leaves; a new marker pops, a new clip slides in.
+const MOVES: Moves = {
+  '.rec': { poses: ['opacity:.25', ''] },
+  '.band': { rest: 'opacity:0', poses: Array.from({ length: 12 }, (_, i) => `transform:translate(0,${i * 90}px)`) },
+  '.shimmer': { poses: moveTo([-9, 0], [-18, 0], [-26, 0], [-18, 0], [-9, 0], [0, 0]) },
+  '.haze': { poses: moveTo([4, 0], [8, 0], [12, 0], [16, 0], [12, 0], [8, 0], [4, 0], [0, 0]) },
+  '.sway': { poses: SWAY },
+  '.sway2': { poses: later(SWAY, 2) },
+  '.hang': { poses: later(SWAY, 1) },
+  '.pop': { fresh: 'transform:scale(1.2)' },
+  '.slide': { fresh: 'transform:translate(24px,0)' },
+}
 
 // ---------------------------------------------------------------- the jungle
 
@@ -385,7 +392,7 @@ export function jungleScene(progress: SessionProgress): string {
 
   return (
     `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${W} ${H}" preserveAspectRatio="xMidYMid slice">` +
-    `<style>${CSS}</style>` +
+    `<style>${CSS}${poseRules(MOVES, progress.pose)}</style>` +
     defs + footage + viewfinder +
     '</svg>'
   )

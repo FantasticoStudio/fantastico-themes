@@ -9,7 +9,8 @@ import type { Claude2Gauge, SessionProgress } from '../types'
 import { letters, rowWidth } from './glyphs'
 import { claude2Gauge, pixelMeasure, pixelWrite } from './quota-gauge'
 import type { GaugeLook } from './quota-gauge'
-import { H, W, fitRules, pixelText, seeded, sprite } from './scene-kit'
+import { H, W, fitRules, later, moveTo, pixelText, poseRules, seeded, sprite, turnTo } from './scene-kit'
+import type { Moves } from './scene-kit'
 
 /** Cells on a ticket: one scratched for each tool call in a turn. */
 export const CELLS = 9
@@ -137,23 +138,32 @@ const CSS = [
   '.day{display:none}.night{display:inline}',
   '}',
   '.grain{fill:url(#grain)}',
-  // Motion goes in steps on a shared quarter-second grid, so the scene is not
-  // redrawn at every frame (black-paradox-scene.ts says why): keep lengths and
-  // delays multiples of .25s. Wide, slow parts step once or twice a second.
-  '@keyframes lit{0%,100%{opacity:.75}50%{opacity:1}}.lit{animation:lit 3s steps(6) infinite}.l2{animation-delay:-1s}.l3{animation-delay:-2s}',
-  '@keyframes sway{0%,100%{transform:rotate(0deg)}50%{transform:rotate(1.4deg)}}',
-  '.sway{transform-box:fill-box;transform-origin:50% 0;animation:sway 5s steps(10) infinite}.s2{animation-duration:6s;animation-timing-function:steps(12);animation-delay:-2s}',
-  '@keyframes scratch{0%{opacity:1}100%{opacity:0}}.scratch{opacity:0;animation:scratch .7s ease-in 1 both}',
-  '@keyframes rub{0%,100%{transform:translate(0,0)}50%{transform:translate(-9px,-4px)}}.rub{animation:rub 1s steps(2) infinite}',
-  '@keyframes print{0%{transform:translate(0,-14px);opacity:0}100%{transform:translate(0,0);opacity:1}}.print{animation:print .6s ease-out 1 both}',
-  '@keyframes pop{0%{transform:scale(0)}70%{transform:scale(1.2)}100%{transform:scale(1)}}',
-  '.pop{transform-box:fill-box;transform-origin:50% 50%;animation:pop .5s ease-out 1 both}',
+  // The moving parts turn and grow around these points; MOVES says how.
+  '.sway{transform-box:fill-box;transform-origin:50% 0}.pop{transform-box:fill-box;transform-origin:50% 50%}',
   // claude_2's LED board: green, amber from half, red from 80%; a spent window's frame blinks.
   '.qbox{fill:#2a1d14}.qface{fill:#0d110c}.qscrew{fill:#8a7a62}',
   '.qled{fill:#7dff8a}.qamber{fill:#ffb23a}.qred{fill:#ff4a3a}.qdim{opacity:.65}',
   '.qf{fill:none;stroke:#7dff8a;stroke-width:1.5;opacity:.8}.qo{fill:#7dff8a;opacity:.12}',
-  '.qa{fill:none;stroke:#ff4a3a;stroke-width:2}@keyframes qb{0%{opacity:1}50%{opacity:.25}}.qblink{animation:qb 1s step-end infinite}',
+  '.qa{fill:none;stroke:#ff4a3a;stroke-width:2}',
 ].join('') + fitRules()
+
+const LAMPS = ['opacity:.72', 'opacity:.86', '']
+const SWAY = turnTo(0.7, 1.4, 0.7, 0)
+
+// The machine's lamps chase each other, the bead curtain sways and the coin
+// rubs while Claude works; the silver on a new cell is half gone for a beat, a
+// new line of the receipt slides out.
+const MOVES: Moves = {
+  '.lit': { poses: LAMPS },
+  '.l2': { poses: later(LAMPS, 1) },
+  '.l3': { poses: later(LAMPS, 2) },
+  '.sway': { poses: SWAY },
+  '.s2': { poses: later(SWAY, 2) },
+  '.scratch': { rest: 'opacity:0', fresh: 'opacity:.55' },
+  '.rub': { poses: moveTo([-9, -4], [0, 0]) },
+  '.print': { fresh: 'transform:translate(0,-8px)' },
+  '.pop': { fresh: 'transform:scale(1.2)' },
+}
 
 // ---------------------------------------------------------------- the bar
 
@@ -558,7 +568,7 @@ export function barScene(progress: SessionProgress): string {
 
   return (
     `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${W} ${H}" preserveAspectRatio="xMidYMid slice">` +
-    `<style>${CSS}</style>` +
+    `<style>${CSS}${poseRules(MOVES, progress.pose)}</style>` +
     defs + base + left + right +
     `<rect class="grain" width="${W}" height="${H}"/>` +
     '</svg>'

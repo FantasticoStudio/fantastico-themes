@@ -8,13 +8,11 @@ import type { Claude2Gauge, SessionProgress } from '../types'
 import { facetBall } from './odd-rock-out-scene'
 import { claude2Gauge, pixelMeasure, pixelWrite } from './quota-gauge'
 import type { GaugeLook } from './quota-gauge'
-import { H, W, bitmap, fitRules, pixelText, seeded, sprite } from './scene-kit'
+import { H, W, bitmap, fitRules, later, moveTo, pixelText, poseRules, seeded, sprite } from './scene-kit'
+import type { Moves } from './scene-kit'
 
 /** Ships in a wave: one goes down for each tool call, and a new wave flies in when it is cleared. */
 export const WAVE = 6
-
-/** While Claude works the car fires once in this many milliseconds. */
-export const FIRE_MS = 1000
 
 /** The Hellraisers' lieutenants: one caught for each finished turn. */
 export const LIEUTENANTS = 7
@@ -110,39 +108,34 @@ const CSS = [
   '.pin{fill:#8a8f9a}.chipl{fill:#ffffff;opacity:.35}.chipd{fill:#1a1a2a}.repair{fill:#3ad46a}.parry{fill:#ffcf3a}.missile{fill:#a66bff}.vampire{fill:#ff7a2a}',
   '.slot{fill:#0d1a10;opacity:.75}.slotl{fill:none;stroke:#b8ff3a;stroke-width:2}.slotd{fill:none;stroke:#4f6e24;stroke-width:2;stroke-dasharray:4 3}',
   '.cyan{fill:#2ad4f0}.navy{fill:#123a70}.frame{fill:none;stroke:#e8f53a;stroke-width:2.5}.seg{fill:#ff3d5e}.coin{fill:#ff2d4a}.coink{fill:#5a0a14}.shade{fill:#0b0a2e;opacity:.55}',
-  // Pixel art moves in steps. Every idle animation changes on the same quarter
-  // of a second, so the scene is redrawn four times a second and not at every
-  // frame of the screen: each redraw also blurs the app's panels again, and at
-  // 60 a second the scene cost the app one and a half CPU cores. Keep the lengths
-  // and delays multiples of the step (.25s), or the redraws add up again. Stars and
-  // streaks hold still: spread over the whole sky, moving they doubled what is left.
-  '@keyframes bob{0%,100%{transform:translate(0,0)}50%{transform:translate(0,-6px)}}.bob{animation:bob 3s steps(6) infinite}.b2{animation-duration:4s;animation-timing-function:steps(8);animation-delay:-1s}.b3{animation-duration:5s;animation-timing-function:steps(10);animation-delay:-2s}',
-  '@keyframes thrust{0%,100%{transform:scale(1,1)}50%{transform:scale(1.18,1)}}.thrust{transform-box:fill-box;transform-origin:100% 50%;animation:thrust 1s steps(2) infinite}',
-  // While Claude works the car fires once a period, for as long as the turn runs:
-  // the bolt leaves the nose (fo) with a muzzle flash (mz), crosses behind the
-  // conversation and reaches the next ship of the wave (fi), which sparks (hit)
-  // and jolts. Each moving part rests where it shows, for a scene held still.
-  // A redraw starts the period again, so each tool call fires a fresh bolt.
-  // The shot is drawn pose by pose, on sixteenths of the period, for the same reason.
-  '@keyframes fo{0%{transform:translate(0px,0);opacity:1}6.25%{transform:translate(130px,0)}12.5%{transform:translate(260px,0)}18.75%{transform:translate(390px,0)}25%,100%{transform:translate(520px,0);opacity:0}}',
-  `.fo{animation:fo ${FIRE_MS}ms step-end infinite}`,
-  '@keyframes mz{0%{transform:scale(1);opacity:1}6.25%{transform:scale(.6)}12.5%,100%{transform:scale(.3);opacity:0}}',
-  `.mz{transform-box:fill-box;transform-origin:0% 50%;animation:mz ${FIRE_MS}ms step-end infinite}`,
-  '@keyframes fi{0%{transform:translate(-300px,0);opacity:0}25%{transform:translate(-300px,0);opacity:1}31.25%{transform:translate(-200px,0)}37.5%{transform:translate(-100px,0)}43.75%{transform:translate(0px,0)}50%,100%{transform:translate(0px,0);opacity:0}}',
-  `.fi{animation:fi ${FIRE_MS}ms step-end infinite}`,
-  '@keyframes hit{0%{transform:scale(.4);opacity:0}50%{transform:scale(1.1);opacity:1}56.25%{transform:scale(1.25);opacity:.6}62.5%,100%{transform:scale(1.4);opacity:0}}',
-  `.hit{transform-box:fill-box;transform-origin:50% 50%;animation:hit ${FIRE_MS}ms step-end infinite}`,
-  `@keyframes jolt{0%{transform:translate(0px,0)}50%{transform:translate(6px,0)}62.5%,100%{transform:translate(0px,0)}}.jolt{animation:jolt ${FIRE_MS}ms step-end infinite}`,
-  // A downed ship blows up once, as the tool call lands; a cleared wave makes way for the next, which flies in.
-  '@keyframes boom{0%{transform:scale(.3);opacity:0}30%{transform:scale(1.2);opacity:1}100%{transform:scale(1.5);opacity:0}}',
-  '.boom{opacity:0;transform-box:fill-box;transform-origin:50% 50%;animation:boom .75s steps(6) 1 both}',
-  '@keyframes enter{0%{transform:translate(320px,0);opacity:0}100%{transform:translate(0px,0);opacity:1}}.enter{animation:enter .75s steps(12) 1 both}',
-  '@keyframes pop{0%{transform:scale(0)}70%{transform:scale(1.2)}100%{transform:scale(1)}}',
-  '.pop{transform-box:fill-box;transform-origin:50% 50%;animation:pop .5s ease-out 1 both}',
-  // claude_2's gauge: lime, then yellow from half the window, red from 80%; a spent window blinks.
+  // The moving parts turn and grow around these points; MOVES says how.
+  '.thrust{transform-box:fill-box;transform-origin:100% 50%}.mz{transform-box:fill-box;transform-origin:0% 50%}',
+  '.hit,.boom,.pop{transform-box:fill-box;transform-origin:50% 50%}',
+  // claude_2's gauge: lime, then yellow from half the window, red from 80%; a spent window's frame blinks (scene-kit.ts).
   '.q0{fill:#b8ff3a}.q1{fill:#ffcf3a}.q2{fill:#ff3d5e}.qoff{fill:#123a70;opacity:.8}.qtext{fill:#c7c3e8}',
-  '.qalarm{fill:none;stroke:#ff3d5e;stroke-width:2.5}@keyframes qb{0%{opacity:1}50%{opacity:.25}}.qblink{animation:qb 1s step-end infinite}',
+  '.qalarm{fill:none;stroke:#ff3d5e;stroke-width:2.5}',
 ].join('') + fitRules()
+
+const BOB = moveTo([0, -3], [0, -6], [0, -3], [0, 0])
+
+// While Claude works the car fires: on one beat the bolt leaves the nose (fo)
+// with its muzzle flash (mz), on the next it has crossed behind the conversation
+// (fi) to the first ship of the wave, which sparks (hit) and jolts. Each tool
+// call fires a fresh bolt and blows up the ship it downed.
+const MOVES: Moves = {
+  '.bob': { poses: BOB },
+  '.b2': { poses: later(BOB, 1) },
+  '.b3': { poses: later(BOB, 2) },
+  '.thrust': { poses: ['transform:scale(1.18,1)', ''] },
+  '.fo': { fresh: 'transform:translate(130px,0)', poses: ['opacity:0', 'transform:translate(130px,0)'] },
+  '.mz': { poses: ['opacity:0', ''] },
+  '.fi': { fresh: 'opacity:0', poses: ['transform:translate(-20px,0)', 'opacity:0'] },
+  '.hit': { fresh: 'opacity:0', poses: ['transform:scale(1.2)', 'opacity:0'] },
+  '.jolt': { poses: ['transform:translate(6px,0)', ''] },
+  '.boom': { rest: 'opacity:0', fresh: 'transform:scale(1.2)' },
+  '.enter': { fresh: 'transform:translate(80px,0)' },
+  '.pop': { fresh: 'transform:scale(1.2)' },
+}
 
 // ---------------------------------------------------------------- space
 
@@ -412,7 +405,7 @@ export function spaceScene(progress: SessionProgress): string {
 
   return (
     `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${W} ${H}" preserveAspectRatio="xMidYMid slice">` +
-    `<style>${CSS}</style>` +
+    `<style>${CSS}${poseRules(MOVES, progress.pose)}</style>` +
     defs + space + left + right +
     '</svg>'
   )

@@ -17,6 +17,11 @@ export type SessionProgress = {
   turnCount: number
   /** Whether the main loop's turn is running, from its start (before any tool call) to its end. */
   busy: boolean
+  /**
+   * Which still drawing of its moving parts a scene shows: 0 at rest, 1 for a beat after something
+   * happened, then one more each beat while Claude works. Absent, at rest.
+   */
+  pose?: number
   /** claude_2's usage limits, where its runs left a reading; absent or null, nothing to draw. */
   claude2?: Claude2Gauge | null
 }
@@ -54,6 +59,7 @@ declare module 'claude-code' {
       turnCount: Shaped<SessionProgress['turnCount']>
       busy: Shaped<SessionProgress['busy']>
       claude2: Shaped<Claude2Gauge | null>
+      pose: Shaped<number>
     }
   }
 }
