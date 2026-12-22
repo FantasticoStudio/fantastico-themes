@@ -118,6 +118,21 @@ test("a subagent's turn end finishes nothing", async ($, on) => {
   expect(state.has('prints')).toBe(false)
 })
 
+test('the space scene moves in steps on one quarter-second grid, so it is not redrawn at every frame', async () => {
+  const css = spaceScene({ ...EMPTY, busy: true }).split('<style>')[1]?.split('</style>')[0] ?? ''
+  const endless = css.match(/animation:[^;}]*infinite/g) ?? []
+  const onGrid = (seconds: number): boolean => Number.isInteger(Math.abs(seconds) / 0.25)
+  const times = [
+    ...endless.map(rule => rule.match(/ (\d*\.?\d+)(m?s) /)),
+    ...[...css.matchAll(/animation-(?:duration|delay):(-?\d*\.?\d+)(m?s)/g)],
+  ].map(match => Number(match?.[1]) / (match?.[2] === 'ms' ? 1000 : 1))
+
+  // The ships, the flame, the shot (five parts) and the gauge's blinking frame.
+  expect(endless.length).toBe(8)
+  expect(endless.filter(rule => !/step/.test(rule))).toEqual([])
+  expect(times.filter(seconds => !onGrid(seconds))).toEqual([])
+})
+
 test('the car fires for the whole turn, and each tool call downs a ship', async () => {
   const ships = (svg: string): number => svg.split('class="ep"').length - 1
   const has = (svg: string, part: string): boolean => svg.includes(part)

@@ -1,5 +1,5 @@
 // Space as Black Paradox draws it: pixel art over a violet nebula, a pale moon,
-// a blue planet below, purple asteroids and passing streaks of light. The
+// a blue planet below, purple asteroids and streaks of light. The
 // bounty hunter's gullwing car faces a wave of the Hellraisers' ships, under the
 // game's HUD: the health bar, the score in lime with the red bounty coin, the
 // seven lieutenants to catch and the chips equipped in the garage.
@@ -100,7 +100,7 @@ const CSS = [
   '.moon{fill:#c7cdef}.moond{fill:#a3aadc}.moonl{fill:#e6e9ff}.crater{fill:#aab1df}.rimlight{fill:none;stroke:#eef0ff;stroke-width:3;opacity:.5}',
   '.planet{fill:#2f6fd6}.planetd{fill:#1f4fa8}.cloud{fill:#e8f2ff;opacity:.7}.atmo{fill:none;stroke:#7fe0ff;stroke-width:16;opacity:.35}',
   '.a0{fill:#b878e8}.a1{fill:#9455cf}.a2{fill:#7038ad}.a3{fill:#4a2380}',
-  '.streak{fill:#bff6ff}',
+  '.streak{fill:#bff6ff;opacity:.22}',
   '.v1{fill:#01308d}.v2{fill:#0a2c60}.v3{fill:#023e75}.v4{fill:#025098}.v5{fill:#0567a8}.v6{fill:#026ec3}.v7{fill:#0291d0}',
   '.v8{fill:#00aaf1}.v9{fill:#7c9db9}.v10{fill:#4d4168}.v11{fill:#23111a}.v12{fill:#ff3d7a}.v13{fill:#ffd23a}.v14{fill:#d02ad0}',
   '.ff{fill:#ff9a2a}.fh{fill:#fff3a0}',
@@ -110,27 +110,33 @@ const CSS = [
   '.pin{fill:#8a8f9a}.chipl{fill:#ffffff;opacity:.35}.chipd{fill:#1a1a2a}.repair{fill:#3ad46a}.parry{fill:#ffcf3a}.missile{fill:#a66bff}.vampire{fill:#ff7a2a}',
   '.slot{fill:#0d1a10;opacity:.75}.slotl{fill:none;stroke:#b8ff3a;stroke-width:2}.slotd{fill:none;stroke:#4f6e24;stroke-width:2;stroke-dasharray:4 3}',
   '.cyan{fill:#2ad4f0}.navy{fill:#123a70}.frame{fill:none;stroke:#e8f53a;stroke-width:2.5}.seg{fill:#ff3d5e}.coin{fill:#ff2d4a}.coink{fill:#5a0a14}.shade{fill:#0b0a2e;opacity:.55}',
-  '@keyframes bob{0%,100%{transform:translate(0,0)}50%{transform:translate(0,-6px)}}.bob{animation:bob 3s ease-in-out infinite}.b2{animation-duration:3.6s;animation-delay:-1s}.b3{animation-duration:4.2s;animation-delay:-2s}',
-  '@keyframes thrust{0%,100%{transform:scale(1,1)}50%{transform:scale(1.18,1)}}.thrust{transform-box:fill-box;transform-origin:100% 50%;animation:thrust .9s ease-in-out infinite}',
+  // Pixel art moves in steps. Every idle animation changes on the same quarter
+  // of a second, so the scene is redrawn four times a second and not at every
+  // frame of the screen: each redraw also blurs the app's panels again, and at
+  // 60 a second the scene cost the app one and a half CPU cores. Keep the lengths
+  // and delays multiples of the step (.25s), or the redraws add up again. Stars and
+  // streaks hold still: spread over the whole sky, moving they doubled what is left.
+  '@keyframes bob{0%,100%{transform:translate(0,0)}50%{transform:translate(0,-6px)}}.bob{animation:bob 3s steps(6) infinite}.b2{animation-duration:4s;animation-timing-function:steps(8);animation-delay:-1s}.b3{animation-duration:5s;animation-timing-function:steps(10);animation-delay:-2s}',
+  '@keyframes thrust{0%,100%{transform:scale(1,1)}50%{transform:scale(1.18,1)}}.thrust{transform-box:fill-box;transform-origin:100% 50%;animation:thrust 1s steps(2) infinite}',
   // While Claude works the car fires once a period, for as long as the turn runs:
   // the bolt leaves the nose (fo) with a muzzle flash (mz), crosses behind the
   // conversation and reaches the next ship of the wave (fi), which sparks (hit)
   // and jolts. Each moving part rests where it shows, for a scene held still.
   // A redraw starts the period again, so each tool call fires a fresh bolt.
-  `@keyframes fo{0%{transform:translate(0px,0);opacity:1}30%{transform:translate(520px,0);opacity:1}31%,100%{transform:translate(520px,0);opacity:0}}.fo{animation:fo ${FIRE_MS}ms linear infinite}`,
-  `@keyframes mz{0%{transform:scale(1);opacity:1}12%,100%{transform:scale(.3);opacity:0}}.mz{transform-box:fill-box;transform-origin:0% 50%;animation:mz ${FIRE_MS}ms ease-out infinite}`,
-  '@keyframes fi{0%,29%{transform:translate(-300px,0);opacity:0}30%{transform:translate(-300px,0);opacity:1}47%{transform:translate(0px,0);opacity:1}48%,100%{transform:translate(0px,0);opacity:0}}',
-  `.fi{animation:fi ${FIRE_MS}ms linear infinite}`,
-  '@keyframes hit{0%,46%{transform:scale(.4);opacity:0}50%{transform:scale(1.1);opacity:1}64%,100%{transform:scale(1.4);opacity:0}}',
-  `.hit{transform-box:fill-box;transform-origin:50% 50%;animation:hit ${FIRE_MS}ms ease-out infinite}`,
-  `@keyframes jolt{0%,47%{transform:translate(0px,0)}52%{transform:translate(6px,0)}62%,100%{transform:translate(0px,0)}}.jolt{animation:jolt ${FIRE_MS}ms linear infinite}`,
+  // The shot is drawn pose by pose, on sixteenths of the period, for the same reason.
+  '@keyframes fo{0%{transform:translate(0px,0);opacity:1}6.25%{transform:translate(130px,0)}12.5%{transform:translate(260px,0)}18.75%{transform:translate(390px,0)}25%,100%{transform:translate(520px,0);opacity:0}}',
+  `.fo{animation:fo ${FIRE_MS}ms step-end infinite}`,
+  '@keyframes mz{0%{transform:scale(1);opacity:1}6.25%{transform:scale(.6)}12.5%,100%{transform:scale(.3);opacity:0}}',
+  `.mz{transform-box:fill-box;transform-origin:0% 50%;animation:mz ${FIRE_MS}ms step-end infinite}`,
+  '@keyframes fi{0%{transform:translate(-300px,0);opacity:0}25%{transform:translate(-300px,0);opacity:1}31.25%{transform:translate(-200px,0)}37.5%{transform:translate(-100px,0)}43.75%{transform:translate(0px,0)}50%,100%{transform:translate(0px,0);opacity:0}}',
+  `.fi{animation:fi ${FIRE_MS}ms step-end infinite}`,
+  '@keyframes hit{0%{transform:scale(.4);opacity:0}50%{transform:scale(1.1);opacity:1}56.25%{transform:scale(1.25);opacity:.6}62.5%,100%{transform:scale(1.4);opacity:0}}',
+  `.hit{transform-box:fill-box;transform-origin:50% 50%;animation:hit ${FIRE_MS}ms step-end infinite}`,
+  `@keyframes jolt{0%{transform:translate(0px,0)}50%{transform:translate(6px,0)}62.5%,100%{transform:translate(0px,0)}}.jolt{animation:jolt ${FIRE_MS}ms step-end infinite}`,
   // A downed ship blows up once, as the tool call lands; a cleared wave makes way for the next, which flies in.
   '@keyframes boom{0%{transform:scale(.3);opacity:0}30%{transform:scale(1.2);opacity:1}100%{transform:scale(1.5);opacity:0}}',
-  '.boom{opacity:0;transform-box:fill-box;transform-origin:50% 50%;animation:boom .9s ease-out 1 both}',
-  '@keyframes enter{0%{transform:translate(320px,0);opacity:0}100%{transform:translate(0px,0);opacity:1}}.enter{animation:enter .8s ease-out 1 both}',
-  '@keyframes streak{0%{transform:translate(0,0);opacity:0}20%{opacity:.4}80%{opacity:.4}100%{transform:translate(-260px,0);opacity:0}}',
-  '.streak{opacity:0;animation:streak 5s linear infinite}.s2{animation-duration:6.5s;animation-delay:-2s}.s3{animation-duration:4.2s;animation-delay:-3.4s}',
-  '@keyframes tw{0%,100%{opacity:1}50%{opacity:.35}}.tw{animation:tw 4s ease-in-out infinite}.tw2{animation-duration:6s;animation-delay:-2s}',
+  '.boom{opacity:0;transform-box:fill-box;transform-origin:50% 50%;animation:boom .75s steps(6) 1 both}',
+  '@keyframes enter{0%{transform:translate(320px,0);opacity:0}100%{transform:translate(0px,0);opacity:1}}.enter{animation:enter .75s steps(12) 1 both}',
   '@keyframes pop{0%{transform:scale(0)}70%{transform:scale(1.2)}100%{transform:scale(1)}}',
   '.pop{transform-box:fill-box;transform-origin:50% 50%;animation:pop .5s ease-out 1 both}',
   // claude_2's gauge: lime, then yellow from half the window, red from 80%; a spent window blinks.
@@ -145,7 +151,7 @@ function stars(): string {
   let white = ''
   let cyan = ''
   let pink = ''
-  let twinkling = ''
+  let glinting = ''
 
   for (let i = 0; i < 150; i++) {
     const x = Math.round(rand() * W)
@@ -154,7 +160,7 @@ function stars(): string {
     const square = `M${x} ${y}h${size}v${size}h-${size}z`
     const pick = rand()
     if (i % 9 === 0) {
-      twinkling += `<path class="star tw${i % 2 === 0 ? '' : ' tw2'}" d="${square}M${x - size} ${y + size / 2 - 0.5}h${size * 3}v1h-${size * 3}zM${x + size / 2 - 0.5} ${y - size}h1v${size * 3}h-1z"/>`
+      glinting += `<path class="star" d="${square}M${x - size} ${y + size / 2 - 0.5}h${size * 3}v1h-${size * 3}zM${x + size / 2 - 0.5} ${y - size}h1v${size * 3}h-1z"/>`
     } else if (pick < 0.6) {
       white += square
     } else if (pick < 0.82) {
@@ -164,7 +170,7 @@ function stars(): string {
     }
   }
 
-  return `<path class="star" d="${white}"/><path class="starc" d="${cyan}"/><path class="starp" d="${pink}"/>${twinkling}`
+  return `<path class="star" d="${white}"/><path class="starc" d="${cyan}"/><path class="starp" d="${pink}"/>${glinting}`
 }
 
 function moon(): string {
@@ -203,7 +209,7 @@ function streaks(): string {
     const x = Math.round(200 + rand() * 1300)
     const y = Math.round(60 + rand() * 700)
     const length = Math.round(60 + rand() * 140)
-    s += `<rect class="streak${['', ' s2', ' s3'][i % 3] ?? ''}" x="${x}" y="${y}" width="${length}" height="2"/>`
+    s += `<rect class="streak" x="${x}" y="${y}" width="${length}" height="2"/>`
   }
 
   return s
@@ -389,9 +395,8 @@ export function spaceScene(progress: SessionProgress): string {
     `<rect class="sp" width="${W}" height="${H}"/>` +
     '<ellipse cx="300" cy="260" rx="520" ry="300" fill="url(#nebv)"/><ellipse cx="1300" cy="520" rx="520" ry="320" fill="url(#nebp)"/>' +
     '<ellipse cx="1100" cy="160" rx="420" ry="200" fill="url(#nebc)"/><ellipse cx="420" cy="700" rx="440" ry="240" fill="url(#nebp)"/>' +
-    stars() + `<g transform="translate(80 -12)">${moon()}</g>` + planet() +
-    facetBall(1180, 210, 30, 26, 801, ASTEROID, 0, false) + facetBall(600, 120, 18, 16, 802, ASTEROID, 0, false) +
-    streaks()
+    stars() + streaks() + `<g transform="translate(80 -12)">${moon()}</g>` + planet() +
+    facetBall(1180, 210, 30, 26, 801, ASTEROID, 0, false) + facetBall(600, 120, 18, 16, 802, ASTEROID, 0, false)
 
   const quota = progress.claude2 === undefined || progress.claude2 === null ? '' : claude2Hud(progress.claude2)
   const left =
